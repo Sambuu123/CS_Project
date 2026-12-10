@@ -16,7 +16,7 @@ from streambatch import (
     standard_workloads,
 )
 from streambatch.controllers import ControlSnapshot
-from streambatch.realtime import EVENT_BYTES, _payload, run_realtime
+from streambatch.realtime import EVENT_BYTES, _payload, calibrate, run_realtime
 from streambatch.simulator import fixed_factory
 from streambatch.workloads import RateSegment
 
@@ -92,6 +92,12 @@ class SlowdownTests(unittest.TestCase):
 
 
 class RealtimeTests(unittest.TestCase):
+    def test_calibration_returns_interleaved_samples_without_warmup(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            samples = calibrate(Path(temp), (1, 4), repeats=2)
+        self.assertEqual([size for size, _ in samples], [1, 4, 1, 4])
+        self.assertTrue(all(ms > 0 for _, ms in samples))
+
     def test_payload_has_the_declared_size(self) -> None:
         self.assertEqual({len(_payload(i)) for i in (0, 7, 12345)}, {EVENT_BYTES})
 

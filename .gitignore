@@ -30,3 +30,7 @@ Thumbs.db
 
 # Temporary databases of the wall-clock experiment
 .realtime_*/
+
+# Coverage data
+.coverage
+htmlcov/

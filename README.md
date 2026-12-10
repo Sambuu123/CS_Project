@@ -14,7 +14,7 @@
 - `src/streambatch/` — ачаалал, удирдлага (`controllers.py`), симулятор, бодит цагийн прототип (`realtime.py`).
 - `experiments/` — туршилтын скриптүүд; нийтлэг тохиргоо `common.py`-д.
 - `results/` — түүхий өгөгдөл, нэгтгэл; `extended/`, `realtime/` дэд хавтастай.
-- `tests/` — 59 нэгж тест.
+- `tests/` — 84 нэгж тест (онолын загвартай харьцуулалт, үр дүнгийн давтагдах чанар орсон), кодын хамралт 99%.
 - `thesis/` — тайлангийн LaTeX эх, зураг, PDF.
 - `docs/` — гарын авлага, хамгаалалтын асуулт, өөрчлөлтийн түүх.
 - `presentation/` — 5 минутын слайд, слайдын тайлбар, demo үзүүлэх заавар.
@@ -24,6 +24,7 @@
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests && python3 -m coverage report -m
 PYTHONPATH=src python3 experiments/run_experiments.py   # 840 симуляц, ~10 секунд
 PYTHONPATH=src python3 experiments/run_extended.py      # өргөтгөсөн туршилт, ~2 минут
 PYTHONPATH=src python3 experiments/trace_controller.py  # шийдвэрийн график

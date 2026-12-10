@@ -1,3 +1,5 @@
 # Core simulator and unit tests use only the Python standard library.
 # Optional: regenerate experiment figures.
 matplotlib>=3.7
+# Optional: measure test coverage.
+coverage>=7

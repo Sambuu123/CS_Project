@@ -1,5 +1,5 @@
-# Нэгж тестийн үр дүн — 2026-12-10 23:01
-# PYTHONPATH=src python3 -m unittest discover -s tests -v
+# Нэгж тестийн үр дүн — 2026-12-10 23:07
+# PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
 test_deadline_violation_counts_late_events (test_additional.AnalyticSimulationTests.test_deadline_violation_counts_late_events) ... ok
@@ -23,6 +23,7 @@ test_single_value (test_additional.PercentileTests.test_single_value) ... ok
 test_controller_trace_records_every_monitor_tick (test_additional.SimulationPropertyTests.test_controller_trace_records_every_monitor_tick) ... ok
 test_latency_ordering_mean_p95_max (test_additional.SimulationPropertyTests.test_latency_ordering_mean_p95_max) ... ok
 test_longer_wait_lowers_cpu_at_light_load (test_additional.SimulationPropertyTests.test_longer_wait_lowers_cpu_at_light_load) ... ok
+test_overdue_timeout_after_update_flushes_immediately (test_additional.SimulationPropertyTests.test_overdue_timeout_after_update_flushes_immediately) ... ok
 test_overload_with_small_batches_builds_a_backlog (test_additional.SimulationPropertyTests.test_overload_with_small_batches_builds_a_backlog) ... ok
 test_arrivals_stay_inside_their_segments (test_additional.WorkloadTests.test_arrivals_stay_inside_their_segments) ... ok
 test_different_seeds_give_different_streams (test_additional.WorkloadTests.test_different_seeds_give_different_streams) ... ok
@@ -36,6 +37,7 @@ test_limits_hold_under_extreme_signals (test_cpu_budget.CpuBudgetTests.test_limi
 test_overload_does_not_shrink_batches (test_cpu_budget.CpuBudgetTests.test_overload_does_not_shrink_batches) ... ok
 test_spare_cpu_shortens_wait (test_cpu_budget.CpuBudgetTests.test_spare_cpu_shortens_wait) ... ok
 test_steady_load_converges_to_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_steady_load_converges_to_the_cpu_band) ... ok
+test_calibration_returns_interleaved_samples_without_warmup (test_cpu_budget.RealtimeTests.test_calibration_returns_interleaved_samples_without_warmup) ... ok
 test_every_event_is_stored_once (test_cpu_budget.RealtimeTests.test_every_event_is_stored_once) ... ok
 test_payload_has_the_declared_size (test_cpu_budget.RealtimeTests.test_payload_has_the_declared_size) ... ok
 test_slowdown_raises_utilization_only_when_configured (test_cpu_budget.SlowdownTests.test_slowdown_raises_utilization_only_when_configured) ... ok
@@ -50,6 +52,20 @@ test_memory_pressure_at_threshold_reduces_configuration (test_extended.Controlle
 test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
 test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
 test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_evaluation_seeds_are_disjoint_from_development_seeds (test_reproducibility.ExperimentSetupTests.test_evaluation_seeds_are_disjoint_from_development_seeds) ... ok
+test_every_policy_builds_a_controller (test_reproducibility.ExperimentSetupTests.test_every_policy_builds_a_controller) ... ok
+test_make_controller_does_not_mutate_the_spec (test_reproducibility.ExperimentSetupTests.test_make_controller_does_not_mutate_the_spec) ... ok
+test_unknown_controller_kind_is_rejected (test_reproducibility.ExperimentSetupTests.test_unknown_controller_kind_is_rejected) ... ok
+test_bursty_difference_to_fixed_128_is_0_3_percent (test_reproducibility.ReportedResultTests.test_bursty_difference_to_fixed_128_is_0_3_percent) ... ok
+test_headline_bursty_improvement_is_58_9_percent (test_reproducibility.ReportedResultTests.test_headline_bursty_improvement_is_58_9_percent) ... ok
+test_raw_runs_cover_the_full_matrix (test_reproducibility.ReportedResultTests.test_raw_runs_cover_the_full_matrix) ... ok
+test_steady_p95_drops_from_31_9_to_14_1_ms (test_reproducibility.ReportedResultTests.test_steady_p95_drops_from_31_9_to_14_1_ms) ... ok
+test_stored_runs_are_reproduced_exactly (test_reproducibility.ReportedResultTests.test_stored_runs_are_reproduced_exactly) ... ok
+test_bootstrap_ci_contains_the_mean_and_is_repeatable (test_reproducibility.StatisticsHelperTests.test_bootstrap_ci_contains_the_mean_and_is_repeatable) ... ok
+test_bootstrap_ci_of_constant_is_a_point (test_reproducibility.StatisticsHelperTests.test_bootstrap_ci_of_constant_is_a_point) ... ok
+test_group_keeps_every_row (test_reproducibility.StatisticsHelperTests.test_group_keeps_every_row) ... ok
+test_paired_difference_matches_rows_by_seed (test_reproducibility.StatisticsHelperTests.test_paired_difference_matches_rows_by_seed) ... ok
+test_write_csv_round_trip (test_reproducibility.StatisticsHelperTests.test_write_csv_round_trip) ... ok
 test_fixed_controller_never_changes_its_config (test_streambatch.ControllerTests.test_fixed_controller_never_changes_its_config) ... ok
 test_latency_controller_reduces_batch_when_latency_is_high (test_streambatch.ControllerTests.test_latency_controller_reduces_batch_when_latency_is_high) ... ok
 test_resource_controller_grows_batch_with_headroom_and_backlog (test_streambatch.ControllerTests.test_resource_controller_grows_batch_with_headroom_and_backlog) ... ok
@@ -60,8 +76,28 @@ test_every_generated_event_is_completed_exactly_once (test_streambatch.Simulatio
 test_simulation_metrics_are_nonnegative_and_consistent (test_streambatch.SimulationTests.test_simulation_metrics_are_nonnegative_and_consistent) ... ok
 test_seeded_arrivals_are_repeatable_and_ordered (test_streambatch.WorkloadTests.test_seeded_arrivals_are_repeatable_and_ordered) ... ok
 test_standard_workloads_cover_expected_patterns (test_streambatch.WorkloadTests.test_standard_workloads_cover_expected_patterns) ... ok
+test_capacity_increases_with_batch_size (test_theory.CapacityTests.test_capacity_increases_with_batch_size) ... ok
+test_rate_above_capacity_grows_queue_at_predicted_slope (test_theory.CapacityTests.test_rate_above_capacity_grows_queue_at_predicted_slope) ... ok
+test_rate_below_capacity_keeps_queue_bounded (test_theory.CapacityTests.test_rate_below_capacity_keeps_queue_bounded) ... ok
+test_small_batch_saturates_where_large_batch_does_not (test_theory.CapacityTests.test_small_batch_saturates_where_large_batch_does_not) ... ok
+test_size_driven_batches_never_wait_for_timeout (test_theory.ExactPeriodicTests.test_size_driven_batches_never_wait_for_timeout) ... ok
+test_throughput_equals_arrival_rate_when_stable (test_theory.ExactPeriodicTests.test_throughput_equals_arrival_rate_when_stable) ... ok
+test_timeout_driven_batches_have_exact_size_and_latency (test_theory.ExactPeriodicTests.test_timeout_driven_batches_have_exact_size_and_latency) ... ok
+test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.test_longer_wait_has_diminishing_cpu_savings) ... ok
+test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 59 tests in 1.470s
+Ran 84 tests in 2.998s
 
 OK
+
+# Кодын хамралт (coverage)
+Name                             Stmts   Miss  Cover   Missing
+--------------------------------------------------------------
+src/streambatch/__init__.py          4      0   100%
+src/streambatch/controllers.py      99      0   100%
+src/streambatch/realtime.py        133      0   100%
+src/streambatch/simulator.py       172      3    98%   192, 195, 198
+src/streambatch/workloads.py        44      0   100%
+--------------------------------------------------------------
+TOTAL                              452      3    99%

@@ -153,7 +153,26 @@ class AnalyticSimulationTests(unittest.TestCase):
         self.assertEqual(result.peak_modeled_memory_bytes, 5 * cfg.bytes_per_event)
 
 
+class _ShrinkWait:
+    """Controller that cuts the wait from 100 ms to 2 ms at its first update."""
+
+    def __init__(self) -> None:
+        self.config = AdaptiveConfig(64, 100.0)
+
+    def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
+        self.config = AdaptiveConfig(64, 2.0)
+        return self.config
+
+
 class SimulationPropertyTests(unittest.TestCase):
+    def test_overdue_timeout_after_update_flushes_immediately(self) -> None:
+        # Event at 50 ms; the 100 ms monitor tick lowers the wait to 2 ms, so
+        # the timeout (52 ms) is already overdue and the batch leaves at 100 ms.
+        cfg = SimulationConfig()
+        result = run_simulation(_ListWorkload("one", 1.0, [50.0]), 0, lambda c: _ShrinkWait(), cfg)
+        expected = 50.0 + cfg.batch_overhead_ms + cfg.per_event_service_ms
+        self.assertAlmostEqual(result.max_latency_ms, expected, places=6)
+
     def test_longer_wait_lowers_cpu_at_light_load(self) -> None:
         workload = Workload("light", 5.0, (RateSegment(0.0, 5.0, 300.0),))
         short = run_simulation(workload, 4, fixed(128, 2.0))
