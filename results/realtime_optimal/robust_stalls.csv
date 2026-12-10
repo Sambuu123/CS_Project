@@ -1,0 +1,8 @@
+policy,runs,stalled
+fixed_W2,60,5
+fixed_W5,60,9
+fixed_W10,60,14
+fixed_W20,60,7
+ra_opt_a20,60,7
+ra_opt_a50,60,4
+cpu_budget,60,6

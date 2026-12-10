@@ -105,10 +105,9 @@ def main() -> None:
             for alpha in ALPHAS:
                 record[f"j_cpu_a{alpha:g}"] = statistics.median(cost(r, alpha) for r in cell)
                 record[f"j_busy_a{alpha:g}"] = statistics.median(cost(r, alpha, "busy") for r in cell)
-            if policy.startswith("ra_opt"):
-                record["final_wait_ms"] = statistics.median(float(r["final_wait_ms"]) for r in cell)
-                record["h_hat"] = statistics.median(float(r["h_hat"]) for r in cell)
-                record["c_hat"] = statistics.median(float(r["c_hat"]) for r in cell)
+            for key in ("final_wait_ms", "h_hat", "c_hat"):
+                record[key] = (statistics.median(float(r[key]) for r in cell)
+                               if policy.startswith("ra_opt") else "")
             overview.append(record)
     write_csv(OUT / "robust_overview.csv", overview)
     cell_of = {(o["workload"], o["policy"]): o for o in overview}

@@ -165,13 +165,14 @@ def headline_numbers() -> dict[str, str]:
         "regret": f"{100 * regret:.2f}%", "gain_max": f"{max(gains):.0f}%",
         "gain_count": f"{sum(g > 0 for g in gains)}/{len(gains)}",
     }
-    paired_path = RESULTS / "realtime_optimal" / "robust_paired.csv"
-    if paired_path.exists():
-        paired = load_csv(paired_path)
-        wins = sum(int(r["wins_vs_ra_cpu"]) for r in paired)
-        pairs = sum(int(r["pairs"]) for r in paired)
-        runs = sum(1 for _ in RESULTS.glob("realtime_optimal/**/raw_runs.csv"))
-        numbers["real_wins"] = f"{wins}/{pairs}"
+    overview_path = RESULTS / "realtime_optimal" / "robust_overview.csv"
+    if overview_path.exists():
+        rows = {r["policy"]: r for r in load_csv(overview_path) if r["workload"] == "steady"}
+        busy = 1 - float(rows["fixed_W20"]["busy_ms_per_event"]) / float(rows["fixed_W2"]["busy_ms_per_event"])
+        cpu = 1 - float(rows["fixed_W20"]["cpu_ms_per_event"]) / float(rows["fixed_W2"]["cpu_ms_per_event"])
+        runs = len(list(RESULTS.glob("realtime_optimal/**/raw_runs.csv")))
+        numbers["real_busy"] = f"{100 * busy:.0f}%"
+        numbers["real_cpu"] = f"{100 * cpu:.0f}%"
         numbers["real_runs"] = str(280 * runs)
     return numbers
 
@@ -330,8 +331,8 @@ def scene_results(fig, p: float, data: dict) -> None:
         (n["regret"], "W* томьёоны алдагдал\n(симуляцаар хайсан\nхамгийн сайн утгатай)", C_OPT),
         (n["gain_count"], f"симуляцид RA-Opt RA-CPU-ээс\nбага зардалтай\n(хамгийн их {n['gain_max']})", C_OPT),
     ]
-    if "real_wins" in n:
-        cards.append((n["real_wins"], f"бодит дискэн дээр RA-Opt\nRA-CPU-ээс бага зардалтай\nхос хэмжилт ({n['real_runs']} хэмжилт)", C_FIX))
+    if "real_busy" in n:
+        cards.append((f"{n['real_busy']} / {n['real_cpu']}", f"бодит дискэнд, {n['real_runs']} хэмжилт:\nW 2→20 мс үед завгүй / CPU\nбууралт (зардал = I/O хүлээлт)", C_FIX))
     cards.append(("104", "нэгж тест, кодын\nхамралт 99%,\nүр дүн давтагддаг", INK))
     cols = 3
     for i, (big, small, color) in enumerate(cards):
@@ -352,11 +353,12 @@ def scene_conclusion(fig, p: float, data: dict) -> None:
         "W нь саатал ба CPU-ийн солилцоог тодорхойлно: W* томьёогоор шууд тооцогдоно",
         "Дасан зохицох арга ачаалал урьдчилан мэдэгдэхгүй үед хамгийн ашигтай",
         "Сайн сонгосон тогтмол тохиргоог ерөнхийдөө давдаггүй",
+        "Бодит системд багцын зардал голчлон I/O хүлээлт: хүлээх нь CPU бараг хэмнэхгүй",
         "Цаашид: Flink/Spark дээр, P95-ын загвар, нийтлэгдсэн аргуудтай харьцуулах",
     ]
     for i, text in enumerate(bullets):
-        a = ease(window(p, 0.05 + 0.12 * i, 0.17 + 0.12 * i))
-        fig.text(0.08, 0.74 - 0.11 * i, f"{i + 1}.  {text}", fontsize=28, alpha=a)
+        a = ease(window(p, 0.05 + 0.1 * i, 0.15 + 0.1 * i))
+        fig.text(0.06, 0.76 - 0.1 * i, f"{i + 1}.  {text}", fontsize=26, alpha=a)
     a = ease(window(p, 0.8, 0.95))
     fig.text(0.5, 0.1, "Баярлалаа", ha="center", fontsize=40, fontweight="bold", color=C_RA, alpha=a)
 

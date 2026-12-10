@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-10 23:22
+# Нэгж тестийн үр дүн — 2026-12-11 02:03
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
@@ -107,7 +107,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 3.497s
+Ran 104 tests in 3.787s
 
 OK
 
@@ -116,8 +116,8 @@ Name                             Stmts   Miss  Cover   Missing
 --------------------------------------------------------------
 src/streambatch/__init__.py          4      0   100%
 src/streambatch/controllers.py     166      0   100%
-src/streambatch/realtime.py        139      0   100%
+src/streambatch/realtime.py        141      0   100%
 src/streambatch/simulator.py       182      3    98%   203, 206, 209
 src/streambatch/workloads.py        44      0   100%
 --------------------------------------------------------------
-TOTAL                              535      3    99%
+TOTAL                              537      3    99%

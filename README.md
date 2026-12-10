@@ -8,6 +8,7 @@
 - Тогтвортой ачаалалд P95 31.9-өөс 14.1 мс болсон, боловсруулагчийн завгүй хувь 16.9 нэгжээр өссөн. Бодит хэмжилтэд завгүй хувь 21.5, процессийн CPU хугацаа 2.1 нэгжээр өссөн.
 - Сайн сонгосон тогтмол тохиргоо (`B=128, W=10 мс`) бусад гурван ачаалалд RA-CPU-ээс бага P95, бага завгүй хувьтай.
 - Өргөтгөл (RA-Opt): саатал + α·CPU зардлыг багасгах `W*`-ийн хаалттай томьёо симуляцаар хайсан утгаас 0.07%-иас бага зөрнө. RA-Opt нь RA-CPU-ээс бүх ачаалалд бага зардалтай, ачааллыг мэддэг шилдэг тогтмол `W`-ээс 1.2%-иас ихгүй зөрнө.
+- RA-Opt-ийн бодит хэмжилт (560): `W`-г 2→20 мс болгоход завгүй хугацаа 36%, процессийн бодит CPU ердөө 6% буурсан. Багцын зардал голчлон fsync-ийн I/O хүлээлт тул бодит CPU-ийн хувьд хамгийн бага `W` оновчтой.
 - Бодит хэмжилттэй харьцуулахад симуляцийн P95-ын алдааны медиан тогтвортой, синусоид ачаалалд 1.2%, огцом ачаалалд 39.3%.
 
 ## Хавтаснууд
@@ -30,6 +31,9 @@ PYTHONPATH=src python3 experiments/run_experiments.py   # 840 симуляц, ~1
 PYTHONPATH=src python3 experiments/run_extended.py      # өргөтгөсөн туршилт, ~2 минут
 PYTHONPATH=src python3 experiments/trace_controller.py  # шийдвэрийн график
 PYTHONPATH=src python3 experiments/run_optimal.py       # RA-Opt (W* томьёо) туршилт, ~1 минут
+PYTHONPATH=src python3 experiments/run_realtime_optimal.py  # RA-Opt бодит хэмжилт, ~75 минут (--seed-offset 10 --out results/realtime_optimal/rep2)
+PYTHONPATH=src python3 experiments/analyze_realtime_optimal.py  # хоёр давталтыг медианаар шинжлэх
+PYTHONPATH=src python3 presentation/make_demo_video.py  # 2 минутын demo видео → presentation/demo_video.mp4
 PYTHONPATH=src python3 experiments/run_realtime.py      # бодит хэмжилт, ~35 минут, зөвхөн Linux
 python3 demo.py bursty
 ```
