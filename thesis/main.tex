@@ -1,0 +1,107 @@
+\documentclass[12pt,oneside]{report}
+
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\newfontfamily\cyrillicfont[Ligatures=TeX]{Liberation Serif}
+\newfontfamily\cyrillicfontsf[Ligatures=TeX]{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}
+\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}
+
+\usepackage{polyglossia}
+\setdefaultlanguage{mongolian}
+\setotherlanguage{english}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,array}
+\usepackage{graphicx,float,caption,enumitem}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{listings,xcolor,placeins}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codebg}{RGB}{245,246,248}
+\definecolor{codeframe}{RGB}{185,190,198}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  upquote=true,
+  keywordstyle=\color{blue!65!black},
+  commentstyle=\color{black!55},
+  stringstyle=\color{red!55!black},
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=7pt,
+  captionpos=b
+}
+
+\renewcommand{\chaptername}{Бүлэг}
+\renewcommand{\contentsname}{Агуулга}
+\renewcommand{\listfigurename}{Зургийн жагсаалт}
+\renewcommand{\listtablename}{Хүснэгтийн жагсаалт}
+\renewcommand{\figurename}{Зураг}
+\renewcommand{\tablename}{Хүснэгт}
+\renewcommand{\bibname}{Ашигласан материал}
+\setlength{\parindent}{1.25em}
+\emergencystretch=3em
+
+\begin{document}
+\renewcommand{\bibname}{Ашигласан материал}
+\renewcommand{\contentsname}{Агуулга}
+\renewcommand{\lstlistingname}{Код}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+  \centering
+  {\Large ШИНЖЛЭХ УХААН, ТЕХНОЛОГИЙН ИХ СУРГУУЛЬ\par}
+  \vspace{0.8cm}
+  \IfFileExists{Figures/MUST_logo.png}{\includegraphics[height=2cm]{Figures/MUST_logo.png}\par}{\vspace{0.5cm}}
+  \vspace{2cm}
+  {\large Компьютерын ухааны төсөл\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries Бодит цагийн өгөгдлийн урсгал боловсруулахад нөөцийн төлөвт тулгуурласан дасан зохицох багцлалт\par}
+  \vspace{0.5cm}
+  {\large Resource-Aware Adaptive Batching for Real-Time Data Stream Processing\par}
+  \vfill
+  \begin{flushright}
+    Гүйцэтгэсэн: \rule{6cm}{0.4pt}B231910027\\[0.7em]
+    Удирдагч: \rule{6cm}{0.4pt}F.CS09
+  \end{flushright}
+  \vfill
+  Улаанбаатар хот\\
+  2026 он
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\pagestyle{plain}
+\input{FrontBackMatter/abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{Chapters/01_introduction}
+\input{Chapters/02_foundational_research}
+\input{Chapters/03_system_model}
+\input{Chapters/04_algorithm_design}
+\input{Chapters/05_implementation_experiment}
+\input{Chapters/06_conclusion}
+
+\clearpage
+\phantomsection
+\renewcommand{\bibname}{Ашигласан материал}
+\addcontentsline{toc}{chapter}{Ашигласан материал}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

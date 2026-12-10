@@ -1,0 +1,36 @@
+test_backlog_and_memory_pressure_grow_batch (test_cpu_budget.CpuBudgetTests.test_backlog_and_memory_pressure_grow_batch) ... ok
+test_high_cpu_lengthens_wait (test_cpu_budget.CpuBudgetTests.test_high_cpu_lengthens_wait) ... ok
+test_holds_inside_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_holds_inside_the_cpu_band) ... ok
+test_limits_hold_under_extreme_signals (test_cpu_budget.CpuBudgetTests.test_limits_hold_under_extreme_signals) ... ok
+test_overload_does_not_shrink_batches (test_cpu_budget.CpuBudgetTests.test_overload_does_not_shrink_batches) ... ok
+test_spare_cpu_shortens_wait (test_cpu_budget.CpuBudgetTests.test_spare_cpu_shortens_wait) ... ok
+test_steady_load_converges_to_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_steady_load_converges_to_the_cpu_band) ... ok
+test_every_event_is_stored_once (test_cpu_budget.RealtimeTests.test_every_event_is_stored_once) ... ok
+test_payload_has_the_declared_size (test_cpu_budget.RealtimeTests.test_payload_has_the_declared_size) ... ok
+test_slowdown_raises_utilization_only_when_configured (test_cpu_budget.SlowdownTests.test_slowdown_raises_utilization_only_when_configured) ... ok
+test_batch_generator_respects_size_and_timeout (test_extended.BatchAndQueueTests.test_batch_generator_respects_size_and_timeout) ... ok
+test_fifo_queue_preserves_arrival_order (test_extended.BatchAndQueueTests.test_fifo_queue_preserves_arrival_order) ... ok
+test_fixed_controller_is_unchanged (test_extended.ControllerBoundaryTests.test_fixed_controller_is_unchanged) ... ok
+test_high_cpu_with_two_batch_backlog_can_grow_batch (test_extended.ControllerBoundaryTests.test_high_cpu_with_two_batch_backlog_can_grow_batch) ... ok
+test_high_cpu_without_large_backlog_does_not_grow_batch (test_extended.ControllerBoundaryTests.test_high_cpu_without_large_backlog_does_not_grow_batch) ... ok
+test_latency_controller_batch_and_wait_minimums (test_extended.ControllerBoundaryTests.test_latency_controller_batch_and_wait_minimums) ... ok
+test_latency_controller_batch_maximum (test_extended.ControllerBoundaryTests.test_latency_controller_batch_maximum) ... ok
+test_memory_pressure_at_threshold_reduces_configuration (test_extended.ControllerBoundaryTests.test_memory_pressure_at_threshold_reduces_configuration) ... ok
+test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
+test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
+test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_fixed_controller_never_changes_its_config (test_streambatch.ControllerTests.test_fixed_controller_never_changes_its_config) ... ok
+test_latency_controller_reduces_batch_when_latency_is_high (test_streambatch.ControllerTests.test_latency_controller_reduces_batch_when_latency_is_high) ... ok
+test_resource_controller_grows_batch_with_headroom_and_backlog (test_streambatch.ControllerTests.test_resource_controller_grows_batch_with_headroom_and_backlog) ... ok
+test_resource_controller_reduces_batch_under_memory_pressure (test_streambatch.ControllerTests.test_resource_controller_reduces_batch_under_memory_pressure) ... ok
+test_all_standard_workloads_conserve_events (test_streambatch.SimulationTests.test_all_standard_workloads_conserve_events) ... ok
+test_batch_parameters_stay_within_controller_limits (test_streambatch.SimulationTests.test_batch_parameters_stay_within_controller_limits) ... ok
+test_every_generated_event_is_completed_exactly_once (test_streambatch.SimulationTests.test_every_generated_event_is_completed_exactly_once) ... ok
+test_simulation_metrics_are_nonnegative_and_consistent (test_streambatch.SimulationTests.test_simulation_metrics_are_nonnegative_and_consistent) ... ok
+test_seeded_arrivals_are_repeatable_and_ordered (test_streambatch.WorkloadTests.test_seeded_arrivals_are_repeatable_and_ordered) ... ok
+test_standard_workloads_cover_expected_patterns (test_streambatch.WorkloadTests.test_standard_workloads_cover_expected_patterns) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.261s
+
+OK

@@ -1,0 +1,15 @@
+test_fixed_controller_never_changes_its_config (test_streambatch.ControllerTests.test_fixed_controller_never_changes_its_config) ... ok
+test_latency_controller_reduces_batch_when_latency_is_high (test_streambatch.ControllerTests.test_latency_controller_reduces_batch_when_latency_is_high) ... ok
+test_resource_controller_grows_batch_with_headroom_and_backlog (test_streambatch.ControllerTests.test_resource_controller_grows_batch_with_headroom_and_backlog) ... ok
+test_resource_controller_reduces_batch_under_memory_pressure (test_streambatch.ControllerTests.test_resource_controller_reduces_batch_under_memory_pressure) ... ok
+test_all_standard_workloads_conserve_events (test_streambatch.SimulationTests.test_all_standard_workloads_conserve_events) ... ok
+test_batch_parameters_stay_within_controller_limits (test_streambatch.SimulationTests.test_batch_parameters_stay_within_controller_limits) ... ok
+test_every_generated_event_is_completed_exactly_once (test_streambatch.SimulationTests.test_every_generated_event_is_completed_exactly_once) ... ok
+test_simulation_metrics_are_nonnegative_and_consistent (test_streambatch.SimulationTests.test_simulation_metrics_are_nonnegative_and_consistent) ... ok
+test_seeded_arrivals_are_repeatable_and_ordered (test_streambatch.WorkloadTests.test_seeded_arrivals_are_repeatable_and_ordered) ... ok
+test_standard_workloads_cover_expected_patterns (test_streambatch.WorkloadTests.test_standard_workloads_cover_expected_patterns) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.261s
+
+OK

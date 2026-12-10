@@ -1,0 +1,61 @@
+\chapter{Системийн математик загварчлал}
+\label{Chapter3}
+
+\section{Системийн оролт, гаралт ба хувьсагчид}
+Туршилтын нэг run нь workload-ийн төрөл, target arrival rate, duration, seed, payload, processor workload, queue-ийн багтаамж, batch-ийн бодлого ба тохиргоогоор тодорхойлогдоно. Тохиргоог эх код болон \texttt{run\_metadata.json} файлд хадгална.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Загварын үндсэн оролт, хувьсагч, гаралт}
+\label{tab:model-variables}
+\begin{tabular}{p{2.2cm}p{5.2cm}p{5.1cm}}
+\toprule
+Тэмдэглэгээ & Тайлбар & Утга/хэмжих арга \\
+\midrule
+$\lambda$ & Target event ирэлтийн хурд & Low 100, Medium 1,000, High 5,000 event/s \\
+$T$, $s$ & Run хугацаа ба random seed & Week 10-д $T=10$ s, $s=202610,202611,202612$ \\
+$C$ & Queue-ийн багтаамж & 5,000 event \\
+$b_t$ & Тухайн үед хэрэглэж буй batch-ийн зорилтот хэмжээ & $1\le b_t\le500$ \\
+$\tau$ & Нэг batch бүрдүүлэх maximum wait & 20 ms \\
+$N_g,N_a,N_d$ & Generated, admitted, dropped event-ийн тоо & Run бүрийн бодит accounting \\
+$N_c,N_u$ & Completed, unfinished event-ийн тоо & Run дуусах үеийн бодит accounting \\
+$L_i$ & Event $i$-ийн admission-аас completion хүртэлх latency & Monotonic timestamp-аар ms нэгжид \\
+$X$ & Throughput & $N_c$ / нийт run elapsed time \\
+$U_p,M_p$ & Process CPU болон RSS & Resource monitor-ийн ойролцоогоор 50 ms sample-ийн дундаж \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Гаралт нь дээрх хэмжүүрүүдээс гадна queue-ийн урт, batch-ийн бодит хэмжээ, controller-ийн шийдвэр, тохиргоо болон host metadata-г агуулна. Process CPU/RSS-ийг system-wide CPU/memory-ээс ялгаж тайлагнана.
+
+\section{Математик хамаарал ба загварын таамаглал}
+Нэг event-ийг $e_i=(id_i,t_i^{gen},p_i)$ гэж тэмдэглэнэ. Queue-д амжилттай орсны дараа $t_i^{adm}$ admission цаг хадгалагдана. Боловсруулалт дуусахад $t_i^{done}$ completion цаг бүртгэгдэнэ. Latency нь:
+\begin{equation}
+  L_i = \frac{t_i^{done}-t_i^{adm}}{10^6}\;\text{ms}.
+\end{equation}
+
+Хэмжсэн admission rate ба throughput нь тус тус:
+\begin{equation}
+  \lambda_{adm}=\frac{N_a}{T}, \qquad
+  X=\frac{N_c}{T_{elapsed}},
+\end{equation}
+энд $T$ нь зорьсон хэмжилтийн хугацаа, харин $T_{elapsed}$ нь runner-ийн хэмжилт эхэлснээс queue drain дуусах хүртэлх бодит хугацаа. Иймээс target rate-ийг бодит ирэлт эсвэл throughput-тэй адилтгахгүй. Дундаж болон P95 latency-г $L_i$ олонлогоос, P95-ийг эрэмбэлсэн утгуудын хооронд шугаман интерполяцаар тооцно.
+
+Resource monitor-ийн $m$ удаагийн sample-ийг $u_j$ (process CPU), $r_j$ (process RSS), $v_j$ (system CPU), $w_j$ (system memory utilization) гэвэл тайлагнах дундажууд нь тухайн sample-ийн арифметик дундаж байна. Эдгээр нь тасралтгүй интеграл хэмжилт биш; богино хугацааны оргилыг алдаж болно.
+
+Ачааллын generator нь seed-тэй синтетик Poisson arrival schedule үүсгэнэ. Туршилтын нэг schedule-д event-ийн payload 128 byte; processor нь event бүр дээр 50 удаагийн hash/string хувиргалт хийж, алгоритмуудын ажлыг ижил байлгана. Event бүрийн бодит service time хувьсах байж болох бөгөөд энэ модель түүнийг урьдчилан тогтмол гэж үзэхгүй.
+
+\section{Өгөгдлийн загвар ба боловсруулалт}
+Event object нь \texttt{event\_id}, үүссэн monotonic timestamp, payload-тай. Queue-д admission амжилттай үед \texttt{admitted\_ns} нэмэгдсэн immutable queued item хэлбэрээр хадгална. Consumer batch-д event-үүдийг дараах нөхцөлийн аль нэг биелтэл цуглуулна: batch-ийн зорилтот хэмжээ $b_t$ хүрэх эсвэл эхний event-ээс хойш $\tau$ хугацаа дуусах. Дутуу batch-ийг timeout үед боловсруулах боломжтой.
+
+Run-ийн summary CSV нь configuration ба нэгтгэсэн хэмжүүр хадгална. Timeseries CSV нь resource sample болон batch бүртгэлийг; controller decisions CSV нь өөрчлөлт эсвэл hold шийдвэр, тайлбар, telemetry-г тус тус хадгална. JSON metadata нь seed, тохиргоо, Python болон host-ийн мэдээллийг хадгална. Analyzer хэмжүүр тус бүрээр давталтын mean ба sample standard deviation тооцож, дүрслэл үүсгэнэ.
+
+\section{Хязгаарлалт, шалгах нөхцөлүүд}
+Загвар ба хэрэгжилтэд дараах инвариант хэрэглэнэ:
+\begin{equation}N_g = N_a + N_d.\end{equation}
+\begin{equation}N_a = N_c + N_u.\end{equation}
+\begin{equation}1 \le b_t \le 500, \qquad 0 \le |Q_t| \le C=5000.\end{equation}
+Queue дүүрсэн үед шинэ event dropped гэж бүртгэнэ. Боловсруулалт бүрийн дараа task completion тэмдэглэж, producer дууссаны дараа queue-г drain хийнэ. Week 10-ийн бүртгэсэн 63 run-д dropped болон unfinished хоёулаа тэг байсан; энэ нь зөвхөн тухайн suite-ийн ажиглалт бөгөөд ерөнхий баталгаа биш.
+
+Зорилт нь нэг scalar оноо оновчлох бус, throughput-ийг хадгалах эсэхийн зэрэгцээ latency, CPU, RSS-ийн харилцан нөлөөг харьцуулах олон хэмжүүрийн үнэлгээ юм. Queue болон memory-ийн дээд хязгаар, batch size-ийн хязгаар, timeout, cooldown нь шалгах нөхцөл болно. Загвар нэг process, synthetic workload, polling resource monitor-д хязгаарлагдана.
+

@@ -1,0 +1,46 @@
+\chapter{Удиртгал}
+\label{Chapter1}
+
+\section{Асуудлын үндэслэл}
+Бодит цагийн өгөгдлийн урсгалд event-үүд тасралтгүй ирдэг тул систем throughput, latency, дарааллын төлөв болон нөөцийн хэрэглээг зэрэг хянах шаардлагатай. Event-үүдийг batch болгон боловсруулах нь боловсруулах нэгжийн дуудлагыг багасгах боломжтой боловч багц бүрдэхийг хүлээх хугацаа latency-г нэмэгдүүлж болно. Нэг тогтмол batch size нь бага болон өндөр ачаалалд ижил үр дүн өгнө гэж үзэх үндэсгүй. Урсгал боловсруулах системүүдийн дизайн, ачааллын менежментийн талаар Fragkoulis нар тоймлон судалсан \cite{fragkoulis2024}; хөдөлгүүрүүдийн цаг болон window-ийн семантик ялгаатайг Affetti нар харуулсан \cite{affetti2017}.
+
+Энэ ажилд ижил event schedule, bounded queue, processor ашиглан fixed batching, queue telemetry-д суурилсан adaptive batching, resource-aware adaptive batching-ийг харьцуулна. Зорилго нь adaptive аргыг урьдчилан давуу гэж зарлах бус, хэмжсэн latency, throughput, CPU, санах ойн trade-off-ийг тодорхой туршилтын нөхцөлд үнэлэх юм.
+
+\section{Зорилго ба зорилтууд}
+\textbf{Зорилго:} Low, Medium, High ачаалалд fixed болон хоёр adaptive batching бодлогын throughput, latency, CPU, санах ой, дарааллын төлөвт үзүүлэх нөлөөг давтагдах туршилтаар харьцуулах.
+
+Зорилтууд:
+\begin{enumerate}
+  \item Seed-тэй event generator, хязгаартай asyncio queue, processor, хэмжүүр бүртгэгч бүхий прототип ашиглах.
+  \item Fixed, queue-based болон resource-aware batching-ийн тодорхой хэрэгжилтийг ижил workload-д ажиллуулах.
+  \item Latency, throughput, CPU, RSS, queue болон batch size-ийг бүртгэн давталтуудын дундаж ба хэлбэлзлийг шинжлэх.
+  \item Үр дүнг baseline-тай харьцуулж, туршилтын хязгаарлалт ба эрсдэлийг тайлагнах.
+\end{enumerate}
+
+\section{Асуудлын формаль тодорхойлолт}
+\subsection*{Зорилго}
+Синтетик event урсгалд batch size-ийн бодлогыг сонгохдоо үйлчилгээний түвшин болон процессын нөөцөд үзүүлэх үр нөлөөг хэмжих. Судалгаа нь нэг тоон нийлмэл оноо оновчлохгүй; throughput, latency, CPU, RSS гэсэн олон хэмжүүрийн trade-off-ийг тус тусад нь харьцуулна.
+
+\subsection*{Оролт}
+Оролт нь target arrival rate $\lambda$, run хугацаа $T$, random seed $s$, event payload (128 byte), event бүрт хийх processor ажлын хэмжээ (50 hash/string давталт), queue capacity, maximum batch wait (20 ms), batch бодлого болон түүний параметрүүд байна. Туршсан workload-ийн target rate нь Low=100, Medium=1,000, High=5,000 event/s.
+
+\subsection*{Гаралт}
+Run бүрт generated, admitted, dropped, completed, unfinished event-ийн тоо; хэмжсэн admission rate, throughput, mean/P95 latency, process CPU/RSS, system CPU/memory, queue length, бодитоор боловсруулсан batch size, controller-ийн шийдвэр гарна.
+
+\subsection*{Таамаглал}
+Event arrival нь тухайн workload-ийн rate-ийн дагуу синтетик Poisson schedule-ээр загварчлагдана. Нэг run дотор processor ижил ажил гүйцэтгэнэ. Seed-ийг алгоритм бүрт ижил сонгосноор нэг scenario/repeat-ийн arrival schedule-ийг адилтгана. Өөр төхөөрөмж болон production workload ижил зан төлөвтэй гэж таамаглахгүй.
+
+\subsection*{Хязгаарлалт}
+Queue багтаамж 5,000 event; batch size 1--500; maximum wait 20 ms. Дасан зохицох controller-ууд cooldown-той. Нөөцийн monitoring ойролцоогоор 50 ms тутам хийгдэнэ. Энэ хүрээ нь нэг процессын локал прототипт хамаарах бөгөөд тархмал систем, сүлжээний саатал, fault tolerance-ийг хамрахгүй.
+
+\subsection*{Зорилтот хамаарал}
+Бодлого бүрийн throughput $X$, mean/P95 latency $L$, процессын CPU $C$, RSS $M$-ийг ижил workload дээр хэмжинэ. Харьцуулалтын зорилго нь $X$-ийг хадгалах нөхцөлд $L$, $C$, $M$-ийн өөрчлөлтийг ил гаргах; эдгээрийн хооронд нэг универсал жинт нийлбэр оноо тогтоохгүй.
+
+\subsection*{Амжилтыг шалгах шалгуур}
+Туршилт бүрийн event accounting тэнцвэртэй байх ёстой: $N_{generated}=N_{admitted}+N_{dropped}$, $N_{admitted}=N_{completed}+N_{unfinished}$. Seed, тохиргоо, орчны metadata хадгалагдсан байх; throughput, latency ба нөөцийн хэмжүүрүүдийг baseline-тай харьцуулсан байх; үр дүнг зөвхөн хэмжсэн нөхцөлд хамааруулан тайлбарлах шалгуур тавина.
+
+\section{Судалгааны хамрах хүрээ ба хүлээгдэж буй үр дүн}
+Ажил нь Python asyncio дээрх нэг процессын синтетик прототип, Low/Medium/High гурван workload, 10 секундийн run, 3 давталт болон нийт 63 тохиргооны хэмжилтийг хамарна. Five fixed sizes (1, 10, 50, 100, 500) болон хоёр adaptive controller-ийг харьцуулна. Үйлдвэрлэлийн distributed stream engine, бодит хэрэглээний trace, олон зангилаа, алдаанд тэсвэртэй ажиллагаа хамрахгүй.
+
+Хүлээгдэж буй үр дүн нь throughput, latency, CPU/RSS-ийн хэмжсэн ялгаа, controller ямар нөхцөлд batch size өөрчилсөн тухай тайлбар болон дахин шинжлэхэд хэрэгтэй CSV/metadata юм. Одоогийн suite гурван давталттай урьдчилсан туршилт тул статистикийн ерөнхий баталгаа эсвэл бүх системд хамаарах дүгнэлт хийхгүй.
+

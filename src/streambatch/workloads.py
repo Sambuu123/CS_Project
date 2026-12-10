@@ -1,0 +1,79 @@
+"""Seeded synthetic arrival workloads for repeatable experiments."""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RateSegment:
+    start_s: float
+    end_s: float
+    rate_per_s: float
+
+
+@dataclass(frozen=True)
+class Workload:
+    name: str
+    duration_s: float
+    segments: tuple[RateSegment, ...]
+
+    def arrivals_ms(self, seed: int) -> list[float]:
+        """Generate a Poisson arrival process within each rate segment."""
+        rng = random.Random(seed)
+        arrivals: list[float] = []
+        event_id = 0
+        for segment in self.segments:
+            if segment.rate_per_s <= 0:
+                continue
+            t = segment.start_s
+            while True:
+                t += rng.expovariate(segment.rate_per_s)
+                if t >= segment.end_s:
+                    break
+                arrivals.append(t * 1000.0)
+                event_id += 1
+        return arrivals
+
+
+def standard_workloads(duration_s: float = 15.0) -> tuple[Workload, ...]:
+    """Return steady, ramp/step, bursty, and sinusoidal-rate workloads."""
+    half = duration_s / 2.0
+    burst_start = duration_s * 0.25
+    burst_end = duration_s * 0.48
+    second_start = duration_s * 0.68
+    sinusoidal: list[RateSegment] = []
+    step_s = 1.0
+    t = 0.0
+    while t < duration_s:
+        end = min(duration_s, t + step_s)
+        center = (t + end) / 2.0
+        rate = 500.0 + 900.0 * (0.5 + 0.5 * math.sin(2 * math.pi * center / duration_s))
+        sinusoidal.append(RateSegment(t, end, rate))
+        t = end
+
+    return (
+        Workload("steady", duration_s, (RateSegment(0.0, duration_s, 900.0),)),
+        Workload(
+            "step",
+            duration_s,
+            (
+                RateSegment(0.0, half, 500.0),
+                RateSegment(half, duration_s, 1900.0),
+            ),
+        ),
+        Workload(
+            "bursty",
+            duration_s,
+            (
+                RateSegment(0.0, burst_start, 500.0),
+                RateSegment(burst_start, burst_end, 2500.0),
+                RateSegment(burst_end, second_start, 600.0),
+                RateSegment(second_start, duration_s * 0.82, 2100.0),
+                RateSegment(duration_s * 0.82, duration_s, 500.0),
+            ),
+        ),
+        Workload("sinusoidal", duration_s, tuple(sinusoidal)),
+    )

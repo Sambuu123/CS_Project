@@ -1,0 +1,87 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={
+    draw,
+    rounded corners,
+    align=center,
+    text width=2.5cm,
+    minimum height=1.4cm,
+    inner sep=4pt,
+    font=\small
+  },
+  flow/.style={->,thick,>=stealth},
+  measurement/.style={->,thick,dashed,>=stealth}
+]
+
+% Үндсэн өгөгдлийн урсгал
+\node[box] (source) at (0,0)
+  {Өгөгдөл\\үүсгэгч};
+
+\node[box] (queue) at (3.3,0)
+  {Оролтын\\дараалал};
+
+\node[box] (batch) at (6.6,0)
+  {Багц\\үүсгэгч};
+
+\node[box] (processor) at (9.9,0)
+  {Өгөгдөл\\боловсруулах\\модуль};
+
+\node[box] (output) at (13.2,0)
+  {Гаралтын\\өгөгдөл};
+
+\draw[flow] (source.east) -- (queue.west);
+\draw[flow] (queue.east) -- (batch.west);
+\draw[flow] (batch.east) -- (processor.west);
+\draw[flow] (processor.east) -- (output.west);
+
+% Хяналт ба удирдлага
+\node[box] (resources) at (0,-3.2)
+  {Загварчилсан\\нөөцийн хэмжилт\\CPU, RAM};
+
+\node[box] (monitor) at (3.3,-3.2)
+  {Хэмжилт\\нэгтгэх};
+
+\node[box] (controller) at (6.6,-3.2)
+  {Багцын\\удирдлага};
+
+% Дарааллын төлөв
+\draw[measurement]
+  (queue.south) --
+  node[midway,left,font=\scriptsize,align=center]
+    {Дарааллын\\урт}
+  (monitor.north);
+
+% Нөөцийн хэрэглээ
+\draw[measurement]
+  (resources.east) -- (monitor.west);
+
+% Боловсруулалтын хэмжилт
+\draw[measurement]
+  (processor.south)
+  -- (9.9,-4.8)
+  -- (3.3,-4.8)
+  -- (monitor.south);
+
+\node[font=\scriptsize,align=center,anchor=west]
+  at (10.05,-2.6)
+  {Саатал,\\боловсруулсан тоо};
+
+% Хэмжилтийг удирдлагад өгөх
+\draw[flow]
+  (monitor.east) -- (controller.west);
+
+% Шинэ багцын хэмжээг хэрэгжүүлэх
+\draw[flow]
+  (controller.north) --
+  node[midway,right,font=\scriptsize,align=center]
+    {Шинэ багцын\\хэмжээ, хугацаа}
+  (batch.south);
+
+\end{tikzpicture}%
+}
+\caption{Нөөцийн төлөвт тулгуурлан багцын хэмжээг
+тохируулах системийн архитектур}
+\label{fig:architecture}
+\end{figure}

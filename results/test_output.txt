@@ -1,0 +1,67 @@
+# Нэгж тестийн үр дүн — 2026-12-10 23:01
+# PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
+test_deadline_violation_counts_late_events (test_additional.AnalyticSimulationTests.test_deadline_violation_counts_late_events) ... ok
+test_empty_workload_yields_zero_metrics (test_additional.AnalyticSimulationTests.test_empty_workload_yields_zero_metrics) ... ok
+test_full_batch_is_sent_without_waiting (test_additional.AnalyticSimulationTests.test_full_batch_is_sent_without_waiting) ... ok
+test_peak_memory_matches_bytes_per_event (test_additional.AnalyticSimulationTests.test_peak_memory_matches_bytes_per_event) ... ok
+test_single_event_latency_is_wait_plus_service (test_additional.AnalyticSimulationTests.test_single_event_latency_is_wait_plus_service) ... ok
+test_empty_queue_is_never_ready (test_additional.BatchGeneratorEdgeTests.test_empty_queue_is_never_ready) ... ok
+test_take_larger_than_queue_returns_all (test_additional.BatchGeneratorEdgeTests.test_take_larger_than_queue_returns_all) ... ok
+test_timeout_boundary_is_inclusive (test_additional.BatchGeneratorEdgeTests.test_timeout_boundary_is_inclusive) ... ok
+test_cpu_budget_batch_doubles_and_caps (test_additional.ControllerEdgeTests.test_cpu_budget_batch_doubles_and_caps) ... ok
+test_cpu_budget_wait_converges_to_bounds (test_additional.ControllerEdgeTests.test_cpu_budget_wait_converges_to_bounds) ... ok
+test_latency_controller_does_not_grow_without_backlog (test_additional.ControllerEdgeTests.test_latency_controller_does_not_grow_without_backlog) ... ok
+test_latency_controller_holds_inside_hysteresis_band (test_additional.ControllerEdgeTests.test_latency_controller_holds_inside_hysteresis_band) ... ok
+test_resource_controller_holds_when_queue_shrinks (test_additional.ControllerEdgeTests.test_resource_controller_holds_when_queue_shrinks) ... ok
+test_resource_controller_zero_budget_does_not_crash (test_additional.ControllerEdgeTests.test_resource_controller_zero_budget_does_not_crash) ... ok
+test_empty_list_gives_zero (test_additional.PercentileTests.test_empty_list_gives_zero) ... ok
+test_nearest_rank_definition (test_additional.PercentileTests.test_nearest_rank_definition) ... ok
+test_order_of_input_does_not_matter (test_additional.PercentileTests.test_order_of_input_does_not_matter) ... ok
+test_single_value (test_additional.PercentileTests.test_single_value) ... ok
+test_controller_trace_records_every_monitor_tick (test_additional.SimulationPropertyTests.test_controller_trace_records_every_monitor_tick) ... ok
+test_latency_ordering_mean_p95_max (test_additional.SimulationPropertyTests.test_latency_ordering_mean_p95_max) ... ok
+test_longer_wait_lowers_cpu_at_light_load (test_additional.SimulationPropertyTests.test_longer_wait_lowers_cpu_at_light_load) ... ok
+test_overload_with_small_batches_builds_a_backlog (test_additional.SimulationPropertyTests.test_overload_with_small_batches_builds_a_backlog) ... ok
+test_arrivals_stay_inside_their_segments (test_additional.WorkloadTests.test_arrivals_stay_inside_their_segments) ... ok
+test_different_seeds_give_different_streams (test_additional.WorkloadTests.test_different_seeds_give_different_streams) ... ok
+test_duration_parameter_scales_workloads (test_additional.WorkloadTests.test_duration_parameter_scales_workloads) ... ok
+test_event_count_matches_rate (test_additional.WorkloadTests.test_event_count_matches_rate) ... ok
+test_zero_rate_segment_produces_no_events (test_additional.WorkloadTests.test_zero_rate_segment_produces_no_events) ... ok
+test_backlog_and_memory_pressure_grow_batch (test_cpu_budget.CpuBudgetTests.test_backlog_and_memory_pressure_grow_batch) ... ok
+test_high_cpu_lengthens_wait (test_cpu_budget.CpuBudgetTests.test_high_cpu_lengthens_wait) ... ok
+test_holds_inside_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_holds_inside_the_cpu_band) ... ok
+test_limits_hold_under_extreme_signals (test_cpu_budget.CpuBudgetTests.test_limits_hold_under_extreme_signals) ... ok
+test_overload_does_not_shrink_batches (test_cpu_budget.CpuBudgetTests.test_overload_does_not_shrink_batches) ... ok
+test_spare_cpu_shortens_wait (test_cpu_budget.CpuBudgetTests.test_spare_cpu_shortens_wait) ... ok
+test_steady_load_converges_to_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_steady_load_converges_to_the_cpu_band) ... ok
+test_every_event_is_stored_once (test_cpu_budget.RealtimeTests.test_every_event_is_stored_once) ... ok
+test_payload_has_the_declared_size (test_cpu_budget.RealtimeTests.test_payload_has_the_declared_size) ... ok
+test_slowdown_raises_utilization_only_when_configured (test_cpu_budget.SlowdownTests.test_slowdown_raises_utilization_only_when_configured) ... ok
+test_batch_generator_respects_size_and_timeout (test_extended.BatchAndQueueTests.test_batch_generator_respects_size_and_timeout) ... ok
+test_fifo_queue_preserves_arrival_order (test_extended.BatchAndQueueTests.test_fifo_queue_preserves_arrival_order) ... ok
+test_fixed_controller_is_unchanged (test_extended.ControllerBoundaryTests.test_fixed_controller_is_unchanged) ... ok
+test_high_cpu_with_two_batch_backlog_can_grow_batch (test_extended.ControllerBoundaryTests.test_high_cpu_with_two_batch_backlog_can_grow_batch) ... ok
+test_high_cpu_without_large_backlog_does_not_grow_batch (test_extended.ControllerBoundaryTests.test_high_cpu_without_large_backlog_does_not_grow_batch) ... ok
+test_latency_controller_batch_and_wait_minimums (test_extended.ControllerBoundaryTests.test_latency_controller_batch_and_wait_minimums) ... ok
+test_latency_controller_batch_maximum (test_extended.ControllerBoundaryTests.test_latency_controller_batch_maximum) ... ok
+test_memory_pressure_at_threshold_reduces_configuration (test_extended.ControllerBoundaryTests.test_memory_pressure_at_threshold_reduces_configuration) ... ok
+test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
+test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
+test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_fixed_controller_never_changes_its_config (test_streambatch.ControllerTests.test_fixed_controller_never_changes_its_config) ... ok
+test_latency_controller_reduces_batch_when_latency_is_high (test_streambatch.ControllerTests.test_latency_controller_reduces_batch_when_latency_is_high) ... ok
+test_resource_controller_grows_batch_with_headroom_and_backlog (test_streambatch.ControllerTests.test_resource_controller_grows_batch_with_headroom_and_backlog) ... ok
+test_resource_controller_reduces_batch_under_memory_pressure (test_streambatch.ControllerTests.test_resource_controller_reduces_batch_under_memory_pressure) ... ok
+test_all_standard_workloads_conserve_events (test_streambatch.SimulationTests.test_all_standard_workloads_conserve_events) ... ok
+test_batch_parameters_stay_within_controller_limits (test_streambatch.SimulationTests.test_batch_parameters_stay_within_controller_limits) ... ok
+test_every_generated_event_is_completed_exactly_once (test_streambatch.SimulationTests.test_every_generated_event_is_completed_exactly_once) ... ok
+test_simulation_metrics_are_nonnegative_and_consistent (test_streambatch.SimulationTests.test_simulation_metrics_are_nonnegative_and_consistent) ... ok
+test_seeded_arrivals_are_repeatable_and_ordered (test_streambatch.WorkloadTests.test_seeded_arrivals_are_repeatable_and_ordered) ... ok
+test_standard_workloads_cover_expected_patterns (test_streambatch.WorkloadTests.test_standard_workloads_cover_expected_patterns) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 1.470s
+
+OK

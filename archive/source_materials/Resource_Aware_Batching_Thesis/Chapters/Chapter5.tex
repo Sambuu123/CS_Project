@@ -1,0 +1,74 @@
+\chapter{Туршилт ба үнэлгээ}
+\label{Chapter5}
+
+\section{Туршилтын өгөгдөл, орчин, тохиргоо}
+Туршилтын event schedule нь seed-тэй synthetic Poisson arrival model ашигласан. Low, Medium, High target rate нь 100, 1,000, 5,000 event/s. Нэг run-ийн timed хугацаа 10 s; тохиргоо тус бүр гурван seed (202610--202612)-ээр давтагдсан. Таван fixed size болон хоёр adaptive controller-ийг гурван workload-д ажиллуулж нийт 63 run авсан. Бүх algorithm нэг scenario/repeat-д ижил seed, 128 byte payload, event бүрт 50 processor iteration, 5,000 event capacity бүхий queue, 20 ms maximum batch wait, 20 warm-up event ашиглав. Resource monitor ойролцоогоор 50 ms тутам sample авсан. Алгоритмуудыг дарааллаар ажиллуулсан.
+
+Туршилтын host metadata нь \texttt{results/week10/run\_metadata.json}-д, raw утгууд \texttt{results/week10/raw\_results.csv}-д хадгалагдсан. Low workload-ийн өмнөх pilot тусдаа \texttt{results/pilot/} хавтаст үлдсэн; pilot нь 0.75 s, нэг давталттай тул Week 10-ийн үндсэн харьцуулалтад нэгтгээгүй.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Week 10 workload болон event accounting}
+\label{tab:week10-rate}
+\begin{tabular}{lrrrr}
+\toprule
+Сценари & Target (event/s) & Admission rate (event/s) & Admitted & Drop/unfinished \\
+\midrule
+Low & 100 & 101.33 (98.7--104.1) & 21,280 & 0/0 \\
+Medium & 1,000 & 1,012.53 (999.9--1,024.6) & 212,632 & 0/0 \\
+High & 5,000 & 5,016.13 (4,997.5--5,043.1) & 1,053,388 & 0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Target arrival rate нь generator-ийн зорилтот параметр; хүснэгтэд бодитоор admitted болсон event-ээр хэмжсэн rate тусдаа байна. 63 run бүрэн дуусч, бүх run-д dropped болон unfinished event гараагүй.
+
+\section{Үнэлгээний хэмжүүр ба baseline}
+Үнэлгээнд throughput, mean/P95 latency, process CPU, process RSS, queue length, бодитоор гарсан batch size болон event accounting ашиглав. Latency нь admission-аас completion хүртэл; throughput нь completed event-ийг нийт run elapsed хугацаанд хуваасан хэмжүүр. CPU/RSS нь monitor-ийн sample-ийн mean, system-wide хэмжүүрээс тусад нь тайлбарлагдана. Тохиргоо тус бүрийн гурван давталтад throughput болон latency-г mean $\pm$ sample SD-ээр тайлагнана.
+
+Fixed-10 нь adaptive аргуудын үндсэн лавлах тохиргоо; Fixed-1 нь latency хамгийн бага байж болох суурь утгыг харуулна. Мөн fixed 50, 100, 500 болон бусад хэмжүүр raw/summary CSV-д байна. Тиймээс нэг adaptive хувилбар Fixed-10-аас дээр гарлаа гэдгээр бүх fixed бодлогоос сайн гэж дүгнэхгүй.
+
+\section{Туршилт, симуляци}
+Хүснэгт~\ref{tab:week10-summary}-д Fixed-10 болон хоёр adaptive хувилбарын үр дүнг нэгтгэв. Throughput, latency, P95 нь mean $\pm$ sample SD; CPU ба RSS нь гурван давталтын mean.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Fixed-10 ба adaptive хувилбаруудын хэмжилт (n=3)}
+\label{tab:week10-summary}
+\begin{tabular}{llrrrrr}
+\toprule
+Сценари & Арга & Throughput (event/s) & Mean latency (ms) & P95 (ms) & CPU (\%) & RSS (MB) \\
+\midrule
+Low & Fixed-10 & 101.1 $\pm$ 2.57 & 14.32 $\pm$ 0.19 & 21.42 $\pm$ 0.05 & 4.70 & 29.15 \\
+ & Queue & 101.1 $\pm$ 2.58 & 1.58 $\pm$ 0.02 & 14.91 $\pm$ 1.11 & 4.37 & 30.48 \\
+ & Resource & 101.1 $\pm$ 2.58 & 14.29 $\pm$ 0.14 & 21.49 $\pm$ 0.01 & 4.71 & 31.08 \\
+\midrule
+Medium & Fixed-10 & 1,007.4 $\pm$ 12.36 & 4.69 $\pm$ 0.10 & 11.31 $\pm$ 0.31 & 13.26 & 53.86 \\
+ & Queue & 1,007.4 $\pm$ 12.33 & 0.39 $\pm$ 0.01 & 2.42 $\pm$ 0.10 & 14.33 & 56.19 \\
+ & Resource & 1,007.4 $\pm$ 12.35 & 4.66 $\pm$ 0.05 & 11.24 $\pm$ 0.35 & 12.16 & 60.18 \\
+\midrule
+High & Fixed-10 & 4,990.6 $\pm$ 23.72 & 1.08 $\pm$ 0.03 & 2.65 $\pm$ 0.09 & 30.56 & 158.96 \\
+ & Queue & 4,990.5 $\pm$ 23.73 & 0.14 $\pm$ 0.01 & 0.32 $\pm$ 0.02 & 37.08 & 166.14 \\
+ & Resource & 4,990.5 $\pm$ 23.59 & 1.10 $\pm$ 0.02 & 2.73 $\pm$ 0.05 & 34.09 & 184.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Гурван алгоритмын throughput workload тус бүрт ойролцоо байсан. Queue controller нь Fixed-10-тай харьцуулахад mean latency-г Low, Medium, High-д 89.0\%, 91.6\%, 87.0\%-иар; P95 latency-г 30.4\%, 78.6\%, 87.9\%-иар бууруулсан. Гэвч Fixed-1-ийн mean latency Low/Medium/High-д 0.12/0.08/0.07 ms байсан тул queue controller latency-аар Fixed-1-ийг даваагүй. Queue adaptive-ийн CPU Fixed-10-оос Medium-д 8.1\%, High-д 21.3\%-иар өндөр; RSS 4.3--4.6\%-иар өндөр байв.
+
+Resource-aware хувилбар энэ suite-д batch size-ийг өөрчлөөгүй. 1,758 telemetry decision бүртгэгдсэн ч latency 100 ms target-аас, process RSS 512 MB limit-ээс доор, queue нь өсгөх босго хүрээгүй. Иймээс үр дүн нь үндсэндээ batch size 10 хэвээр байсан хувилбарынхтай адил. Resource-aware CPU Medium-д Fixed-10-оос 8.3\%-иар бага боловч High-д 11.5\%-иар өндөр; RSS гурван workload-д 6.6--16.2\%-иар өндөр байв. Queue controller scenario бүрийн гурван давталтад batch size 10-аас 1 хүртэл буурсан; observed mean batch size Low/Medium/High-д 1.09/1.12/1.12 байлаа. Resource-aware observed mean нь 3.03/9.99/10.00 байсан.
+
+Latency болон batch size-ийн сонгосон графикуудыг Зураг~\ref{fig:p95-low}-Зураг~\ref{fig:batch-high}-д үзүүлэв. Бусад хэмжүүр, давталт, timeline болон controller decision нь CSV болон график хавтаст бүрэн хадгалагдсан.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/p95_latency_ms_low.png}\caption{Low workload-ийн P95 latency}\label{fig:p95-low}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/p95_latency_ms_medium.png}\caption{Medium workload-ийн P95 latency}\label{fig:p95-medium}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/p95_latency_ms_high.png}\caption{High workload-ийн P95 latency}\label{fig:p95-high}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/batch_size_low.png}\caption{Low workload-ийн бодит batch size}\label{fig:batch-low}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/batch_size_medium.png}\caption{Medium workload-ийн бодит batch size}\label{fig:batch-medium}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.78\textwidth]{Figures/Week10/batch_size_high.png}\caption{High workload-ийн бодит batch size}\label{fig:batch-high}\end{figure}
+
+\section{Хязгаарлалт, эрсдэл, дүгнэлт}
+Үр дүн нь нэг процессын asyncio прототип, synthetic Poisson workload, сонгосон seed ба controller босгод хамаарна. Гурван давталт нь урьдчилсан харьцуулалтад хэрэглэгдэх боловч ерөнхий статистик баталгаа биш. Resource sample ойролцоогоор 50 ms давтамжтай тул богино оргилыг алдаж болно. Бодит production trace, олон зангилаа, сүлжээ, fault tolerance болон өөр төхөөрөмжийг туршаагүй. Resource-aware threshold туршсан workload-д идэвхжээгүй тул энэ өгөгдлөөр resource-aware adaptation-ийн боломжит үр нөлөөг баталж болохгүй.
+
+Энэ suite-д throughput аргуудын хооронд бараг ялгаагүй байв. Queue-based controller Fixed-10-аас latency-г багасгасан ч Fixed-1-ээс бага latency үзүүлээгүй, өндөр ачаалалд CPU/RSS зардал нэмэгдсэн. Resource-aware controller-ийн босго хүрээгүй тул batch size өөрчлөгдөөгүй. Иймээс үр дүн нь adaptive batching бүх нөхцөлд давуу гэдгийг харуулахгүй; суурь арга, workload, хэмжүүрээс хамаарах trade-off харуулж байна. Дараагийн үнэлгээнд threshold sensitivity, burst/variable workload, олон seed ба бодит trace нэмж шалгах шаардлагатай.
+
