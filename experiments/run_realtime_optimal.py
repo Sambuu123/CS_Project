@@ -173,8 +173,13 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, default=10)
     parser.add_argument("--disk", type=Path, default=Path.cwd(), help="directory on a real disk, not tmpfs")
     parser.add_argument("--report-only", action="store_true")
+    parser.add_argument("--seed-offset", type=int, default=0, help="skip this many evaluation seeds")
+    parser.add_argument("--out", type=Path, default=None, help="output directory (default results/realtime_optimal)")
     args = parser.parse_args()
-    seeds = EVAL_SEEDS[: args.seeds]
+    global OUT
+    if args.out is not None:
+        OUT = args.out
+    seeds = EVAL_SEEDS[args.seed_offset : args.seed_offset + args.seeds]
     OUT.mkdir(parents=True, exist_ok=True)
     if args.report_only:
         with (OUT / "raw_runs.csv").open(encoding="utf-8") as file:
