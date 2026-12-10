@@ -110,6 +110,9 @@ class RealtimeTests(unittest.TestCase):
         self.assertGreater(result.generated_events, 0)
         self.assertEqual(result.generated_events, result.completed_events)
         self.assertEqual(result.generated_events, result.stored_rows)
+        self.assertGreater(result.elapsed_ms, 400.0)
+        self.assertGreater(result.process_cpu_ms, 0.0)
+        self.assertLessEqual(result.busy_fraction, 1.0)
 
 
 if __name__ == "__main__":

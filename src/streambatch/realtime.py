@@ -46,6 +46,8 @@ class RealtimeResult:
     peak_queue_length: int
     mean_batch_size: float
     mean_service_overhead_ms: float
+    elapsed_ms: float = 0.0
+    process_cpu_ms: float = 0.0
 
 
 def _payload(event_id: int) -> bytes:
@@ -216,4 +218,6 @@ def run_realtime(
         peak_queue_length=peak_queue,
         mean_batch_size=sum(batch_sizes) / count,
         mean_service_overhead_ms=(busy_ms - cfg.per_event_service_ms * len(latencies)) / count,
+        elapsed_ms=elapsed,
+        process_cpu_ms=cpu_ms,
     )
