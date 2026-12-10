@@ -16,6 +16,7 @@ from streambatch import (
     CpuBudgetController,
     FixedController,
     LatencyOnlyController,
+    OptimalWaitController,
     ResourceAwareController,
     SimulationConfig,
     Workload,
@@ -87,6 +88,14 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
             initial, memory_budget_bytes=cfg.memory_budget_bytes, **{**limits, **options}
         )
     limits["max_wait_ms"] = cfg.max_wait_ms
+    if kind == "ra_opt":
+        return OptimalWaitController(
+            initial,
+            memory_budget_bytes=cfg.memory_budget_bytes,
+            prior_h_ms=cfg.batch_overhead_ms,
+            prior_c_ms=cfg.per_event_service_ms,
+            **{**limits, **options},
+        )
     if kind == "latency_only":
         return LatencyOnlyController(
             initial, latency_target_ms=cfg.latency_target_ms, **{**limits, **options}

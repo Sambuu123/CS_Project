@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-10 23:07
+# Нэгж тестийн үр дүн — 2026-12-10 23:22
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
@@ -52,10 +52,30 @@ test_memory_pressure_at_threshold_reduces_configuration (test_extended.Controlle
 test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
 test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
 test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_follows_a_cost_change (test_optimal.OnlineCostModelTests.test_follows_a_cost_change) ... ok
+test_keeps_priors_when_all_batches_have_one_size (test_optimal.OnlineCostModelTests.test_keeps_priors_when_all_batches_have_one_size) ... ok
+test_rate_is_exponentially_smoothed (test_optimal.OnlineCostModelTests.test_rate_is_exponentially_smoothed) ... ok
+test_recovers_h_and_c_from_exact_samples (test_optimal.OnlineCostModelTests.test_recovers_h_and_c_from_exact_samples) ... ok
+test_batch_grows_with_backlog (test_optimal.OptimalWaitControllerTests.test_batch_grows_with_backlog) ... ok
+test_conserves_events_on_every_workload (test_optimal.OptimalWaitControllerTests.test_conserves_events_on_every_workload) ... ok
+test_holds_wait_until_the_rate_is_known (test_optimal.OptimalWaitControllerTests.test_holds_wait_until_the_rate_is_known) ... ok
+test_learns_contention_and_lengthens_wait (test_optimal.OptimalWaitControllerTests.test_learns_contention_and_lengthens_wait) ... ok
+test_realtime_prototype_runs_ra_opt (test_optimal.OptimalWaitControllerTests.test_realtime_prototype_runs_ra_opt) ... ok
+test_settles_on_the_theoretical_wait_at_steady_load (test_optimal.OptimalWaitControllerTests.test_settles_on_the_theoretical_wait_at_steady_load) ... ok
+test_wait_stays_within_limits (test_optimal.OptimalWaitControllerTests.test_wait_stays_within_limits) ... ok
+test_formula_matches_brute_force_minimum (test_optimal.OptimalWaitFormulaTests.test_formula_matches_brute_force_minimum) ... ok
+test_known_value (test_optimal.OptimalWaitFormulaTests.test_known_value) ... ok
+test_no_wait_when_cpu_is_cheap_or_no_traffic (test_optimal.OptimalWaitFormulaTests.test_no_wait_when_cpu_is_cheap_or_no_traffic) ... ok
+test_optimum_is_a_minimum (test_optimal.OptimalWaitFormulaTests.test_optimum_is_a_minimum) ... ok
+test_wait_grows_with_cpu_weight_and_shrinks_with_rate (test_optimal.OptimalWaitFormulaTests.test_wait_grows_with_cpu_weight_and_shrinks_with_rate) ... ok
+test_simulator_reports_every_arrival_and_exact_service_times (test_optimal.SnapshotMeasurementTests.test_simulator_reports_every_arrival_and_exact_service_times) ... ok
 test_evaluation_seeds_are_disjoint_from_development_seeds (test_reproducibility.ExperimentSetupTests.test_evaluation_seeds_are_disjoint_from_development_seeds) ... ok
 test_every_policy_builds_a_controller (test_reproducibility.ExperimentSetupTests.test_every_policy_builds_a_controller) ... ok
 test_make_controller_does_not_mutate_the_spec (test_reproducibility.ExperimentSetupTests.test_make_controller_does_not_mutate_the_spec) ... ok
 test_unknown_controller_kind_is_rejected (test_reproducibility.ExperimentSetupTests.test_unknown_controller_kind_is_rejected) ... ok
+test_closed_form_wait_has_negligible_regret (test_reproducibility.OptimalStudyResultTests.test_closed_form_wait_has_negligible_regret) ... ok
+test_comparison_matches_a_fresh_run (test_reproducibility.OptimalStudyResultTests.test_comparison_matches_a_fresh_run) ... ok
+test_ra_opt_beats_ra_cpu_and_stays_near_best_fixed (test_reproducibility.OptimalStudyResultTests.test_ra_opt_beats_ra_cpu_and_stays_near_best_fixed) ... ok
 test_bursty_difference_to_fixed_128_is_0_3_percent (test_reproducibility.ReportedResultTests.test_bursty_difference_to_fixed_128_is_0_3_percent) ... ok
 test_headline_bursty_improvement_is_58_9_percent (test_reproducibility.ReportedResultTests.test_headline_bursty_improvement_is_58_9_percent) ... ok
 test_raw_runs_cover_the_full_matrix (test_reproducibility.ReportedResultTests.test_raw_runs_cover_the_full_matrix) ... ok
@@ -87,7 +107,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 84 tests in 2.998s
+Ran 104 tests in 3.497s
 
 OK
 
@@ -95,9 +115,9 @@ OK
 Name                             Stmts   Miss  Cover   Missing
 --------------------------------------------------------------
 src/streambatch/__init__.py          4      0   100%
-src/streambatch/controllers.py      99      0   100%
-src/streambatch/realtime.py        133      0   100%
-src/streambatch/simulator.py       172      3    98%   192, 195, 198
+src/streambatch/controllers.py     166      0   100%
+src/streambatch/realtime.py        139      0   100%
+src/streambatch/simulator.py       182      3    98%   203, 206, 209
 src/streambatch/workloads.py        44      0   100%
 --------------------------------------------------------------
-TOTAL                              452      3    99%
+TOTAL                              535      3    99%

@@ -123,6 +123,8 @@ def run_realtime(
     busy_ms = window_busy_ms = 0.0
     cursor = last_queue = peak_queue = peak_buffer = 0
     peak_rss = _rss_bytes()
+    arrivals_since_update = 0
+    service_since_update: list[tuple[int, float]] = []
 
     with tempfile.TemporaryDirectory(dir=directory) as temp:
         processor = SqliteProcessor(Path(temp))
@@ -137,6 +139,7 @@ def run_realtime(
                 queue.append(_Event(cursor, arrivals[cursor]))
                 payloads[cursor] = _payload(cursor)
                 cursor += 1
+                arrivals_since_update += 1
             peak_queue = max(peak_queue, len(queue))
             peak_buffer = max(peak_buffer, len(queue) * EVENT_BYTES)
 
@@ -153,8 +156,13 @@ def run_realtime(
                         cpu_utilization=min(1.0, window_busy_ms / max(1e-9, now - window_start)),
                         memory_bytes=len(queue) * EVENT_BYTES,
                         memory_budget_bytes=cfg.memory_budget_bytes,
+                        arrivals=arrivals_since_update,
+                        interval_ms=now - window_start,
+                        service_samples=tuple(service_since_update),
                     )
                 )
+                arrivals_since_update = 0
+                service_since_update.clear()
                 last_queue = len(queue)
                 window_start, window_busy_ms = now, 0.0
                 peak_rss = max(peak_rss, _rss_bytes())
@@ -170,6 +178,7 @@ def run_realtime(
                 busy_ms += done - start
                 window_busy_ms += done - start
                 batch_sizes.append(len(batch))
+                service_since_update.append((len(batch), done - start))
                 latencies.extend(done - event.arrival_ms for event in batch)
                 continue
 

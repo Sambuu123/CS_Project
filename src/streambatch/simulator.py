@@ -102,6 +102,9 @@ def _make_snapshot(
     cpu_utilization: float,
     memory_bytes: int,
     config: SimulationConfig,
+    arrivals: int = 0,
+    interval_ms: float = 0.0,
+    service_samples: tuple[tuple[int, float], ...] = (),
 ) -> ControlSnapshot:
     recent = latencies[-config.latency_sample_size :]
     oldest_wait = max(0.0, now_ms - queue[0].arrival_ms) if queue else 0.0
@@ -114,6 +117,9 @@ def _make_snapshot(
         cpu_utilization=min(1.0, max(0.0, cpu_utilization)),
         memory_bytes=memory_bytes,
         memory_budget_bytes=config.memory_budget_bytes,
+        arrivals=arrivals,
+        interval_ms=interval_ms,
+        service_samples=service_samples,
     )
 
 
@@ -145,6 +151,10 @@ def run_simulation(
     peak_memory = 0
     peak_queue = 0
     last_dispatched_batch_size = 0
+    arrivals_since_update = 0
+    service_since_update: list[tuple[int, float]] = []
+    last_update_ms = 0.0
+    in_flight_service_ms = 0.0
 
     def resident_memory() -> int:
         resident_count = len(queue) + (len(in_flight) if in_flight else 0)
@@ -152,7 +162,7 @@ def run_simulation(
 
     def dispatch_if_ready() -> bool:
         nonlocal in_flight, completion_ms, batch_count, peak_memory
-        nonlocal last_dispatched_batch_size
+        nonlocal last_dispatched_batch_size, in_flight_service_ms
         if in_flight is not None or not queue:
             return False
         active = controller.config
@@ -168,6 +178,7 @@ def run_simulation(
             if start_ms <= now_ms < end_ms:
                 service_ms *= factor
         completion_ms = now_ms + service_ms
+        in_flight_service_ms = service_ms
         busy_intervals.append((now_ms, completion_ms))
         peak_memory = max(peak_memory, resident_memory())
         return True
@@ -203,12 +214,14 @@ def run_simulation(
             completed += len(in_flight)
             latencies.extend(now_ms - event.arrival_ms for event in in_flight)
             completion_times.extend(now_ms for _ in in_flight)
+            service_since_update.append((len(in_flight), in_flight_service_ms))
             in_flight = None
             completion_ms = None
 
         while event_cursor < len(arrivals) and arrivals[event_cursor] <= now_ms:
             queue.append(_Event(event_cursor, arrivals[event_cursor]))
             event_cursor += 1
+            arrivals_since_update += 1
 
         peak_queue = max(peak_queue, len(queue))
         peak_memory = max(peak_memory, resident_memory())
@@ -229,7 +242,13 @@ def run_simulation(
                 cpu_utilization=utilization,
                 memory_bytes=memory,
                 config=cfg,
+                arrivals=arrivals_since_update,
+                interval_ms=now_ms - last_update_ms,
+                service_samples=tuple(service_since_update),
             )
+            arrivals_since_update = 0
+            service_since_update.clear()
+            last_update_ms = now_ms
             previous = controller.config
             updated = controller.update(snapshot)
             if controller_trace is not None:

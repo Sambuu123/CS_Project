@@ -27,6 +27,10 @@ class ControlSnapshot:
     cpu_utilization: float
     memory_bytes: int
     memory_budget_bytes: int
+    # Measurements since the previous update, used by model-based controllers.
+    arrivals: int = 0
+    interval_ms: float = 0.0
+    service_samples: tuple[tuple[int, float], ...] = ()
 
 
 class Controller(Protocol):
@@ -159,5 +163,106 @@ class CpuBudgetController:
             wait /= self.wait_factor
         wait = min(self.wait_ceiling_ms, max(self.min_wait_ms, wait))
 
+        self.config = AdaptiveConfig(batch, wait)
+        return self.config
+
+
+class OnlineCostModel:
+    """Online estimates of the arrival rate and the batch cost h + c*b.
+
+    The rate is an exponentially weighted average of arrivals per interval.
+    h and c come from exponentially weighted least squares on observed
+    (batch size, service time) pairs, so they follow slow drifts such as CPU
+    contention. Until two different batch sizes have been seen the priors are
+    kept, because one size cannot separate h from c.
+    """
+
+    def __init__(self, prior_h_ms: float, prior_c_ms: float, rate_weight: float = 0.3,
+                 cost_decay: float = 0.98) -> None:
+        self.h_ms = prior_h_ms
+        self.c_ms = prior_c_ms
+        self.rate_per_ms: float | None = None
+        self.rate_weight = rate_weight
+        self.cost_decay = cost_decay
+        self._sums = [0.0] * 5  # weight, sum b, sum b^2, sum s, sum b*s
+
+    def observe(self, snapshot: ControlSnapshot) -> None:
+        if snapshot.interval_ms > 0:
+            rate = snapshot.arrivals / snapshot.interval_ms
+            if self.rate_per_ms is None:
+                self.rate_per_ms = rate
+            else:
+                self.rate_per_ms += self.rate_weight * (rate - self.rate_per_ms)
+        sums = self._sums
+        for size, service_ms in snapshot.service_samples:
+            for i in range(5):
+                sums[i] *= self.cost_decay
+            sums[0] += 1.0
+            sums[1] += size
+            sums[2] += size * size
+            sums[3] += service_ms
+            sums[4] += size * service_ms
+        weight, sb, sbb, ss, sbs = sums
+        determinant = weight * sbb - sb * sb
+        if weight > 0 and determinant > 1e-9 * max(1.0, weight * sbb):
+            c = (weight * sbs - sb * ss) / determinant
+            h = (ss - c * sb) / weight
+            if c > 0 and h > 0:
+                self.c_ms, self.h_ms = c, h
+
+
+def optimal_wait_ms(rate_per_ms: float, h_ms: float, c_ms: float, cpu_weight: float) -> float:
+    """Wait that minimizes mean latency + cpu_weight * CPU time per event.
+
+    With x = 1 + lambda*W the light-load model gives
+    J(x) = (x - 1/x) / (2 lambda) + c*x + (cpu_weight*h - c) / x + const,
+    which is convex when it has an interior minimum at
+    x* = sqrt((2 lambda (cpu_weight*h - c) - 1) / (1 + 2 lambda c)).
+    Returns 0 when no positive wait pays off.
+    """
+    if rate_per_ms <= 0:
+        return 0.0
+    ratio = (2 * rate_per_ms * (cpu_weight * h_ms - c_ms) - 1) / (1 + 2 * rate_per_ms * c_ms)
+    if ratio <= 1:
+        return 0.0
+    return (math.sqrt(ratio) - 1) / rate_per_ms
+
+
+@dataclass
+class OptimalWaitController:
+    """RA-Opt: the wait is set to the cost-optimal W* of the estimated model.
+
+    Batch size follows the backlog exactly as in ``CpuBudgetController``.
+    ``cpu_weight`` (alpha) is how many milliseconds of mean latency one
+    millisecond of CPU time per event is worth.
+    """
+
+    config: AdaptiveConfig
+    memory_budget_bytes: int
+    cpu_weight: float = 20.0
+    prior_h_ms: float = 2.0
+    prior_c_ms: float = 0.48
+    min_batch_size: int = 8
+    max_batch_size: int = 128
+    min_wait_ms: float = 2.0
+    max_wait_ms: float = 100.0
+    memory_pressure_ratio: float = 0.75
+    batch_growth: float = 2.0
+
+    def __post_init__(self) -> None:
+        self.model = OnlineCostModel(self.prior_h_ms, self.prior_c_ms)
+
+    def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
+        self.model.observe(snapshot)
+        batch = self.config.batch_size
+        wait = self.config.max_wait_ms
+        memory_ratio = snapshot.memory_bytes / max(1, self.memory_budget_bytes)
+        if snapshot.queue_length >= batch or memory_ratio >= self.memory_pressure_ratio:
+            batch = min(self.max_batch_size, math.ceil(batch * self.batch_growth))
+        if self.model.rate_per_ms is not None:
+            wait = optimal_wait_ms(
+                self.model.rate_per_ms, self.model.h_ms, self.model.c_ms, self.cpu_weight
+            )
+        wait = min(self.max_wait_ms, max(self.min_wait_ms, wait))
         self.config = AdaptiveConfig(batch, wait)
         return self.config

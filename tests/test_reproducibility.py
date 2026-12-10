@@ -144,5 +144,36 @@ class ReportedResultTests(unittest.TestCase):
         self.assertAlmostEqual(self._mean_p95("steady", "cpu_budget"), 14.1, delta=0.05)
 
 
+class OptimalStudyResultTests(unittest.TestCase):
+    """Numbers quoted in the RA-Opt chapter, read from results/optimal/."""
+
+    @staticmethod
+    def load(name: str) -> list[dict[str, str]]:
+        with (ROOT / "results" / "optimal" / name).open(encoding="utf-8") as file:
+            return list(csv.DictReader(file))
+
+    def test_closed_form_wait_has_negligible_regret(self) -> None:
+        rows = self.load("wstar.csv")
+        self.assertEqual(len(rows), 12)
+        self.assertLess(max(float(r["regret"]) for r in rows), 0.0007)
+
+    def test_ra_opt_beats_ra_cpu_and_stays_near_best_fixed(self) -> None:
+        rows = self.load("comparison.csv")
+        self.assertEqual(len(rows), 12)
+        for r in rows:
+            with self.subTest(workload=r["workload"], alpha=r["alpha"]):
+                self.assertLess(float(r["j_ra_opt"]), float(r["j_cpu_budget"]))
+                self.assertLess(float(r["j_ra_opt"]) / float(r["j_best_fixed"]) - 1, 0.0125)
+
+    def test_comparison_matches_a_fresh_run(self) -> None:
+        from streambatch import standard_workloads as workloads
+
+        runs = self.load("comparison_runs.csv")
+        row = next(r for r in runs if r["workload"] == "sinusoidal" and r["policy"] == "ra_opt_a20"
+                   and int(r["seed"]) == EVAL_SEEDS[0])
+        fresh = run_simulation(workloads()[3], EVAL_SEEDS[0], factory({"kind": "ra_opt", "cpu_weight": 20.0}))
+        self.assertAlmostEqual(fresh.mean_latency_ms, float(row["mean_latency_ms"]), places=9)
+
+
 if __name__ == "__main__":
     unittest.main()
