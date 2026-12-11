@@ -175,5 +175,26 @@ class OptimalStudyResultTests(unittest.TestCase):
         self.assertAlmostEqual(fresh.mean_latency_ms, float(row["mean_latency_ms"]), places=9)
 
 
+class BaselineStudyResultTests(unittest.TestCase):
+    """Claims about the published-idea baselines, read from results/baselines/."""
+
+    @staticmethod
+    def paired() -> list[dict[str, str]]:
+        with (ROOT / "results" / "baselines" / "paired.csv").open(encoding="utf-8") as file:
+            return list(csv.DictReader(file))
+
+    def test_ra_opt_has_lower_cost_than_cost_tuned_clipper_everywhere(self) -> None:
+        rows = [r for r in self.paired() if r["ours"] == "ra_opt" and r["baseline"] == "clipper_j"]
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(float(r["ci_high"]) < 0 for r in rows))
+
+    def test_stored_baseline_run_is_reproduced(self) -> None:
+        with (ROOT / "results" / "baselines" / "raw_runs.csv").open(encoding="utf-8") as file:
+            row = next(r for r in csv.DictReader(file) if r["policy"] == "clipper_j" and r["workload"] == "step")
+        spec = {"kind": "clipper_aimd", "batch_slo_ms": 125.0, "wait": 10.0}
+        fresh = run_simulation(standard_workloads()[1], int(row["seed"]), factory(spec))
+        self.assertAlmostEqual(fresh.p95_latency_ms, float(row["p95_latency_ms"]), places=9)
+
+
 if __name__ == "__main__":
     unittest.main()

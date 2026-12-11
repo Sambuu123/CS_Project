@@ -2,8 +2,10 @@
 
 from .controllers import (
     AdaptiveConfig,
+    ClipperAimdController,
     CpuBudgetController,
     FixedController,
+    FixedPointIntervalController,
     LatencyOnlyController,
     OnlineCostModel,
     OptimalWaitController,
@@ -16,9 +18,11 @@ from .workloads import Workload, standard_workloads
 __all__ = [
     "AdaptiveConfig",
     "BatchGenerator",
+    "ClipperAimdController",
     "CpuBudgetController",
     "FixedController",
     "FIFOEventQueue",
+    "FixedPointIntervalController",
     "LatencyOnlyController",
     "OnlineCostModel",
     "OptimalWaitController",

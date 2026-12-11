@@ -266,3 +266,59 @@ class OptimalWaitController:
         wait = min(self.max_wait_ms, max(self.min_wait_ms, wait))
         self.config = AdaptiveConfig(batch, wait)
         return self.config
+
+
+@dataclass
+class ClipperAimdController:
+    """Clipper-style AIMD on the batch size (Crankshaw et al., NSDI 2017).
+
+    While every batch finished within ``batch_slo_ms`` the batch size grows by
+    ``increase`` events; once a batch takes longer it is cut by ``backoff``.
+    The wait threshold stays fixed. Clipper bounds the *processing* time of a
+    batch, not the end-to-end latency, so queueing does not shrink the batch.
+    """
+
+    config: AdaptiveConfig
+    batch_slo_ms: float = 62.5
+    increase: int = 4
+    backoff: float = 0.9
+    min_batch_size: int = 8
+    max_batch_size: int = 128
+
+    def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
+        batch = self.config.batch_size
+        samples = snapshot.service_samples
+        if samples:
+            if max(service for _, service in samples) > self.batch_slo_ms:
+                batch = max(self.min_batch_size, math.floor(batch * self.backoff))
+            elif snapshot.queue_length >= batch:
+                batch = min(self.max_batch_size, batch + self.increase)
+        self.config = AdaptiveConfig(batch, self.config.max_wait_ms)
+        return self.config
+
+
+@dataclass
+class FixedPointIntervalController:
+    """Batch interval by fixed-point iteration (Das et al., SoCC 2014).
+
+    Spark Streaming is stable while a batch is processed faster than the next
+    one is collected. Das et al. iterate the interval towards the smallest
+    value whose processing time is a fraction ``rho`` of the interval. Here
+    the interval is the wait threshold: W_{k+1} = mean service time / rho,
+    which converges to W = (h + c) / (rho - c*lambda) under the linear cost
+    model (a timeout batch holds 1 + lambda*W events on average).
+    The batch size is left at its maximum, as interval batching has no cap.
+    """
+
+    config: AdaptiveConfig
+    rho: float = 0.8
+    min_wait_ms: float = 2.0
+    max_wait_ms: float = 100.0
+
+    def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
+        wait = self.config.max_wait_ms
+        if snapshot.service_samples:
+            mean_service = sum(s for _, s in snapshot.service_samples) / len(snapshot.service_samples)
+            wait = min(self.max_wait_ms, max(self.min_wait_ms, mean_service / self.rho))
+        self.config = AdaptiveConfig(self.config.batch_size, wait)
+        return self.config

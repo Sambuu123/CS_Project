@@ -13,8 +13,10 @@ from typing import Callable
 
 from streambatch import (
     AdaptiveConfig,
+    ClipperAimdController,
     CpuBudgetController,
     FixedController,
+    FixedPointIntervalController,
     LatencyOnlyController,
     OptimalWaitController,
     ResourceAwareController,
@@ -78,6 +80,12 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
     )
     if kind == "fixed":
         return FixedController(initial)
+    if kind == "clipper_aimd":
+        return ClipperAimdController(initial, min_batch_size=cfg.min_batch_size,
+                                     max_batch_size=cfg.max_batch_size, **options)
+    if kind == "das_fixed_point":
+        return FixedPointIntervalController(initial, min_wait_ms=cfg.min_wait_ms,
+                                            max_wait_ms=cfg.max_wait_ms, **options)
     limits = {
         "min_batch_size": cfg.min_batch_size,
         "max_batch_size": cfg.max_batch_size,
