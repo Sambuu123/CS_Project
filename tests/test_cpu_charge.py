@@ -93,3 +93,31 @@ class RealtimeCpuSampleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealtimeCpuStudyResultTests(unittest.TestCase):
+    """Claims of the RA-Opt-CPU wall-clock study, read from results/realtime_cpu/."""
+
+    ROOT = Path(__file__).resolve().parents[1] / "results" / "realtime_cpu"
+
+    def rows(self, name: str) -> list[dict[str, str]]:
+        import csv
+
+        with (self.ROOT / name).open(encoding="utf-8") as file:
+            return list(csv.DictReader(file))
+
+    def test_machine_speed_setting_was_constant(self) -> None:
+        runs = self.rows("raw_runs.csv")
+        self.assertEqual(len(runs), 320)
+        self.assertEqual({r["profile"] for r in runs}, {"performance"})
+        self.assertTrue(all(r["generated_events"] == r["completed_events"] == r["stored_rows"] for r in runs))
+
+    def test_cpu_overhead_is_near_zero_and_ra_opt_cpu_beats_ra_opt_on_real_cpu(self) -> None:
+        self.assertTrue(all(abs(float(r["h_cpu_ms"])) < 0.2 < float(r["h_ms"]) for r in self.rows("calibration_fit.csv")))
+        cpu = [r for r in self.rows("comparison.csv") if r["resource"] == "cpu"]
+        for row in cpu:
+            if row["workload"] in ("steady", "sinusoidal"):
+                self.assertLess(float(row["vs_ra_opt_median"]), 0)
+                best = float(row[f'j_{row["best_fixed"]}'])
+                alpha = row["alpha"].removesuffix(".0")
+                self.assertLess(float(row[f"j_ra_opt_cpu_a{alpha}"]) / best - 1, 0.013)

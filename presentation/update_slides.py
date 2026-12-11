@@ -227,6 +227,15 @@ def realtime_slide(prs, layout):
     runs = sum(len(load(p)) for p in (ROOT / "results" / "realtime_optimal").glob("**/raw_runs.csv"))
     stalls = load(ROOT / "results" / "realtime_optimal" / "robust_stalls.csv")
     stalled, considered = sum(int(s["stalled"]) for s in stalls), sum(int(s["runs"]) for s in stalls)
+    cpu_rows = [r for r in load(ROOT / "results" / "realtime_cpu" / "comparison.csv") if r["resource"] == "cpu"]
+
+    def j(row, name):
+        return float(row[f"j_{name}"])
+    alpha = lambda row: row["alpha"].removesuffix(".0")  # noqa: E731
+    cpu_gap = max(j(r, f"ra_opt_cpu_a{alpha(r)}") / j(r, r["best_fixed"]) - 1 for r in cpu_rows
+                  if r["workload"] in ("steady", "sinusoidal"))
+    cpu_gain = [1 - j(r, f"ra_opt_cpu_a{alpha(r)}") / j(r, f"ra_opt_a{alpha(r)}") for r in cpu_rows
+                if r["workload"] in ("steady", "sinusoidal", "step")]
     data = CategoryChartData()
     data.categories = [f"W = {w} мс" for w in waits]
     data.add_series("Завгүй хугацаа", [round(v, 2) for v in busy])
@@ -253,7 +262,9 @@ def realtime_slide(prs, layout):
         f"W-г 2-оос 20 мс болгоход завгүй хугацаа {100 * busy_drop:.0f}%, бодит CPU ердөө {100 * cpu_drop:.0f}% буурсан",
         "Шалтгаан: багцын бэлтгэл хугацааны ихэнх нь дискийг хүлээх (fsync), энэ үед CPU ажилладаггүй",
         "Завгүй хугацаагаар үнэлбэл RA-Opt шилдэг аргуудаас 2–4%-д, аажмаар ихсэж буурах үед хамгийн сайн",
-        "Бодит CPU-гаар үнэлбэл хамгийн бага W (2 мс) хамгийн сайн → загварт h-г CPU ба диск хүлээлтэд салгах хэрэгтэй",
+        "Засвар RA-Opt-CPU: багц бүрийн CPU-г хэмжиж h_cpu ≈ 0 гэж олоод W = 2 мс сонгосон",
+        f"Бодит CPU-гээр RA-Opt-оос {100 * min(cpu_gain):.0f}–{100 * max(cpu_gain):.0f}% бага, шилдэг тогтмолоос "
+        f"{100 * cpu_gap:.1f}%-иас ихгүй (жигд, синусоид)",
     ], size=16, bullets=True)
     footnote(slide, prs, f"20 давталтын медиан. Эхний давталтад компьютерын бусад процессоос болж {considered}-аас "
                          f"{stalled} хэмжилт гацсан (P95 > 250 мс) тул дундаж биш медиан ашигласан. Тогтмол тохиргооны багц 128.")
@@ -262,7 +273,9 @@ def realtime_slide(prs, layout):
         f"хүлээх хугацааг 2-оос 20 миллисекунд болгоход завгүй хугацаа {100 * busy_drop:.0f} хувь буурсан ч "
         f"процессын бодит CPU хугацаа ердөө {100 * cpu_drop:.0f} хувь буурсан. Учир нь багц бүрийн бэлтгэл хугацааны ихэнх нь "
         "дискэнд бичиж дуусахыг хүлээх хугацаа бөгөөд тэр үед процессор ажилладаггүй. Тиймээс загвар хүлээхийн ашгийг хэт өндөр "
-        "үнэлсэн. Энэ бол загварын таамаглалыг бодит хэмжилтээр шалгаж, засах хэрэгтэйг олсон үр дүн. "
+        "үнэлсэн. Үүнийг засахын тулд багц бүрийн CPU хугацааг тусад нь хэмжиж, зөвхөн CPU-д ногдох бэлтгэлийн зардлыг "
+        "тооцдог RA-Opt-CPU хувилбар хийсэн. Тэр энэ зардлыг тэг орчим гэж зөв олоод хамгийн бага хүлээлтийг сонгосон бөгөөд "
+        f"бодит CPU-гээр тооцсон зардлаар RA-Opt-оос {100 * min(cpu_gain):.0f}-{100 * max(cpu_gain):.0f} хувиар бага байсан. "
         "Эхний давталтад компьютер гацсан хэмжилт олон байсан тул медиан ашигласан.")
     return slide
 
