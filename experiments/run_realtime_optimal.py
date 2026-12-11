@@ -20,7 +20,7 @@ import csv
 import random
 import statistics
 import tempfile
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from pathlib import Path
 
 from common import (

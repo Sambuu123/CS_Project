@@ -14,7 +14,6 @@ from __future__ import annotations
 import csv
 import random
 import statistics
-from pathlib import Path
 
 from common import CHARTS, RESULTS, WORKLOAD_NAMES, plot_style, write_csv, write_table
 

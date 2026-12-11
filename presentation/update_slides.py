@@ -10,7 +10,6 @@ results/), and updates the goal, demo and conclusion slides.
 from __future__ import annotations
 
 import csv
-import statistics
 import sys
 from pathlib import Path
 
@@ -297,8 +296,8 @@ def main() -> None:
     replace_run_text(goal, "Алгоритм зохиож, Python хэлээр хэрэгжүүлэх",
                      "Алгоритм зохиож, оновчтой хүлээх хугацааны томьёо гаргаж, Python хэлээр хэрэгжүүлэх")
     bullets = shape_with(demo, "python3 demo.py steady")
-    add_paragraph_like(bullets, 0, "Бичлэг (программ ажиллахгүй бол): presentation/demo_video.mp4, 1 мин 55 с")
-    demo.notes_slide.notes_text_frame.text += "\nКомпьютер ажиллахгүй бол demo_video.mp4 бичлэгийг үзүүлнэ (1 мин 55 с)."
+    add_paragraph_like(bullets, 0, "Бичлэг (программ ажиллахгүй бол): presentation/demo_video.mp4, 1 мин 58 с")
+    demo.notes_slide.notes_text_frame.text += "\nКомпьютер ажиллахгүй бол demo_video.mp4 бичлэгийг үзүүлнэ (1 мин 58 с)."
 
     numbered = shape_with(conclusion, "58.9%")
     add_paragraph_like(numbered, 0, "Оновчтой хүлээх хугацааг томьёогоор олж болно (алдагдал 0.07%-иас бага). "

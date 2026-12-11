@@ -13,7 +13,7 @@ from pathlib import Path
 
 from common import (
     CHARTS, COLORS, EVAL_SEEDS, MARKERS, POLICIES, POLICY_NAMES, RESULTS, WORKLOAD_NAMES,
-    factory, group, job, mean, plain_log, plot_style, run_jobs, write_csv, write_table,
+    factory, group, job, plain_log, plot_style, run_jobs, write_csv, write_table,
 )
 from streambatch import SimulationConfig, standard_workloads
 from streambatch.realtime import calibrate, run_realtime

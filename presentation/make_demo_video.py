@@ -11,7 +11,6 @@ Needs matplotlib and ffmpeg (libx264). Rendering takes a few minutes.
 from __future__ import annotations
 
 import csv
-import math
 import statistics
 import subprocess
 import sys

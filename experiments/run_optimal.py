@@ -14,7 +14,6 @@ Steps (results/optimal/, thesis/Chart/, thesis/results/):
 
 from __future__ import annotations
 
-import math
 import statistics
 
 from common import (
