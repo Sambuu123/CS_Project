@@ -69,6 +69,14 @@ def controller_factory(name: str):
     )
 
 
+def platform_profile() -> str:
+    """ACPI platform profile (e.g. quiet, balanced, performance), recorded per run."""
+    try:
+        return Path("/sys/firmware/acpi/platform_profile").read_text().strip()
+    except OSError:
+        return "unknown"
+
+
 def scaled_workloads(factor: float) -> tuple[Workload, ...]:
     return tuple(Workload(w.name, w.duration_s, tuple(RateSegment(s.start_s, s.end_s, s.rate_per_s * factor)
                                                        for s in w.segments)) for w in standard_workloads())
@@ -93,6 +101,10 @@ def median_ci(values: list[float], samples: int = 5000) -> tuple[float, float]:
 def report(rows: list[dict], seeds: tuple[int, ...]) -> None:
     for row in rows:
         row["seed"] = int(row["seed"])
+    profiles = sorted({r.get("profile", "unknown") for r in rows})
+    print("platform profiles during the runs:", profiles)
+    if len(profiles) > 1:
+        print("WARNING: machine speed setting changed during the study; paired comparisons are suspect")
     cells: dict[tuple[str, str], dict[int, dict]] = {}
     for row in rows:
         cells.setdefault((row["workload"], row["policy"]), {})[row["seed"]] = row
@@ -199,7 +211,7 @@ def main() -> None:
                     _Tracked.last = {}
                     result = run_realtime(workload, seed, controller_factory(name), disk, SimulationConfig(), name)
                     assert result.generated_events == result.completed_events == result.stored_rows
-                    rows.append({"order": index, "scale": factor, **asdict(result),
+                    rows.append({"order": index, "scale": factor, "profile": platform_profile(), **asdict(result),
                                  **{k: "" for k in ("h_hat", "c_hat", "h_cpu_hat", "c_cpu_hat", "final_wait_ms")},
                                  **_Tracked.last})
                     write_csv(OUT / "raw_runs.csv", rows)
@@ -208,7 +220,7 @@ def main() -> None:
             cpu: list[tuple[int, float]] = []
             service = calibrate(disk, SIZES, 40, cpu)
             (h, c, r2), (h_cpu, c_cpu, r2_cpu) = fit(service), fit(cpu)
-            calibration.append({"phase": phase, "h_ms": h, "c_ms": c, "r2": r2,
+            calibration.append({"phase": phase, "profile": platform_profile(), "h_ms": h, "c_ms": c, "r2": r2,
                                 "h_cpu_ms": h_cpu, "c_cpu_ms": c_cpu, "r2_cpu": r2_cpu})
             print(calibration[-1], flush=True)
             if phase == "before":
