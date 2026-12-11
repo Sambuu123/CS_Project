@@ -143,16 +143,20 @@ def ra_opt_slide(prs, layout):
     regret = max(float(r["regret"]) for r in wstar)
     gains = [1 - float(r["j_ra_opt"]) / float(r["j_cpu_budget"]) for r in comp]
     gap = max(float(r["j_ra_opt"]) / float(r["j_best_fixed"]) - 1 for r in comp)
+    clipper = [-100 * float(r["relative"]) for r in load(ROOT / "results" / "baselines" / "paired.csv")
+               if r["ours"] == "ra_opt" and r["baseline"] == "clipper_j"]
+    base_lo, base_hi = min(clipper), max(clipper)
     text_box(slide, LEFT, Emu(1250000), Emu(5600000), Emu(1300000), [
         [("Зардал: ", True), ("J = дундаж саатал + α × нэг өгөгдлийн CPU хугацаа", False)],
         [("Хамгийн бага J өгөх W:", True)],
         [("W* = (x* − 1) / λ,   x* = √[ (2λ(αh − c) − 1) / (1 + 2λc) ]", False)],
     ], size=16)
-    text_box(slide, LEFT, Emu(2750000), Emu(5600000), Emu(3000000), [
+    text_box(slide, LEFT, Emu(2650000), Emu(5600000), Emu(3300000), [
         "Ирэх хурд λ, бэлтгэл h, боловсруулалт c-г ажиллах явцад үнэлж, W-г 0.1 с тутам томьёогоор тооцно",
         f"Томьёоны W* симуляцаар хайсан хамгийн сайн W-ээс {100 * regret:.2f}%-иас бага зөрсөн",
         f"RA-CPU-ээс {sum(g > 0 for g in gains)} нөхцөлд бүгдэд нь бага зардалтай ({100 * max(gains):.0f}% хүртэл)",
         f"Ачааллыг урьдчилан мэддэг шилдэг тогтмол W-ээс {100 * gap:.1f}%-иас ихгүй зөрнө",
+        f"Clipper AIMD-ээс 4 нөхцөлд бүгдэд нь {base_lo:.1f}–{base_hi:.1f}%-иар бага зардалтай",
     ], size=16, bullets=True)
     # J(W) curve: formula vs simulation, lambda = 900/s, alpha = 20
     rows = [r for r in load(ROOT / "results" / "optimal" / "latency_model.csv") if r["rate"] == "900"]
@@ -199,7 +203,9 @@ def ra_opt_slide(prs, layout):
         "хамгийн бага болгох W-ийн томьёо гарсан. Графикт саарал шугам нь томьёо, хар цэг нь симуляц: бараг яг таарч байна. "
         f"Томьёоны W симуляцаар хайсан хамгийн сайн утгаас {100 * regret:.2f} хувиас бага зөрсөн. "
         "Шинэ арга RA-Opt ирэх хурдыг ажиллах явцад үнэлж, W-г томьёогоор шууд тооцно. Симуляцид RA-CPU-ээс бүх "
-        f"нөхцөлд бага зардалтай, урьдчилан тохируулсан шилдэг тогтмол тохиргооноос {100 * gap:.1f} хувиас ихгүй зөрсөн.")
+        f"нөхцөлд бага зардалтай, урьдчилан тохируулсан шилдэг тогтмол тохиргооноос {100 * gap:.1f} хувиас ихгүй зөрсөн. "
+        "Clipper системийн AIMD аргыг ижил нөхцөлд хэрэгжүүлж, параметрийг нь шударгаар сонгож харьцуулахад RA-Opt "
+        f"бүх нөхцөлд {base_lo:.1f}-{base_hi:.1f} хувиар бага зардалтай байсан.")
     return slide
 
 
@@ -284,6 +290,8 @@ def main() -> None:
         shape.top = shape.top + Emu(560000)
     replace_run_text(conclusion, "Apache Flink зэрэг өгөгдөл боловсруулах бодит системд турших",
                      "Багцын зардлыг CPU ба диск хүлээлтэд салгаж загварчлах, Apache Flink дээр турших")
+    replace_run_text(conclusion, "Нийтлэгдсэн аргуудыг (Das нар, Clipper) ижил нөхцөлд хэрэгжүүлж харьцуулах",
+                     "DyBBS болон Das, Clipper-ийн бүрэн хувилбартай бодит системд харьцуулах")
     del future
     conclusion.notes_slide.notes_text_frame.text = (
         "[40 секунд]\nДөрвөн зүйлээр дүгнэе. Нэгдүгээрт, өгөгдөл гэнэт олшроход санал болгосон арга энгийн суурь аргаас "

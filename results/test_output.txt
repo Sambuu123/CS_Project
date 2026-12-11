@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-11 02:03
+# Нэгж тестийн үр дүн — 2026-12-11 10:56
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
@@ -30,6 +30,15 @@ test_different_seeds_give_different_streams (test_additional.WorkloadTests.test_
 test_duration_parameter_scales_workloads (test_additional.WorkloadTests.test_duration_parameter_scales_workloads) ... ok
 test_event_count_matches_rate (test_additional.WorkloadTests.test_event_count_matches_rate) ... ok
 test_zero_rate_segment_produces_no_events (test_additional.WorkloadTests.test_zero_rate_segment_produces_no_events) ... ok
+test_additive_increase_while_within_slo (test_baselines.ClipperAimdTests.test_additive_increase_while_within_slo) ... ok
+test_limits_and_fixed_wait (test_baselines.ClipperAimdTests.test_limits_and_fixed_wait) ... ok
+test_multiplicative_decrease_on_slo_violation (test_baselines.ClipperAimdTests.test_multiplicative_decrease_on_slo_violation) ... ok
+test_no_change_without_batches_or_backlog (test_baselines.ClipperAimdTests.test_no_change_without_batches_or_backlog) ... ok
+test_settles_where_batch_time_meets_slo (test_baselines.ClipperAimdTests.test_settles_where_batch_time_meets_slo) ... ok
+test_baselines_conserve_events (test_baselines.FixedPointIntervalTests.test_baselines_conserve_events) ... ok
+test_converges_to_analytic_fixed_point (test_baselines.FixedPointIntervalTests.test_converges_to_analytic_fixed_point) ... ok
+test_interval_is_mean_service_over_rho (test_baselines.FixedPointIntervalTests.test_interval_is_mean_service_over_rho) ... ok
+test_keeps_interval_without_samples_and_respects_limits (test_baselines.FixedPointIntervalTests.test_keeps_interval_without_samples_and_respects_limits) ... ok
 test_backlog_and_memory_pressure_grow_batch (test_cpu_budget.CpuBudgetTests.test_backlog_and_memory_pressure_grow_batch) ... ok
 test_high_cpu_lengthens_wait (test_cpu_budget.CpuBudgetTests.test_high_cpu_lengthens_wait) ... ok
 test_holds_inside_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_holds_inside_the_cpu_band) ... ok
@@ -69,6 +78,8 @@ test_no_wait_when_cpu_is_cheap_or_no_traffic (test_optimal.OptimalWaitFormulaTes
 test_optimum_is_a_minimum (test_optimal.OptimalWaitFormulaTests.test_optimum_is_a_minimum) ... ok
 test_wait_grows_with_cpu_weight_and_shrinks_with_rate (test_optimal.OptimalWaitFormulaTests.test_wait_grows_with_cpu_weight_and_shrinks_with_rate) ... ok
 test_simulator_reports_every_arrival_and_exact_service_times (test_optimal.SnapshotMeasurementTests.test_simulator_reports_every_arrival_and_exact_service_times) ... ok
+test_ra_opt_has_lower_cost_than_cost_tuned_clipper_everywhere (test_reproducibility.BaselineStudyResultTests.test_ra_opt_has_lower_cost_than_cost_tuned_clipper_everywhere) ... ok
+test_stored_baseline_run_is_reproduced (test_reproducibility.BaselineStudyResultTests.test_stored_baseline_run_is_reproduced) ... ok
 test_evaluation_seeds_are_disjoint_from_development_seeds (test_reproducibility.ExperimentSetupTests.test_evaluation_seeds_are_disjoint_from_development_seeds) ... ok
 test_every_policy_builds_a_controller (test_reproducibility.ExperimentSetupTests.test_every_policy_builds_a_controller) ... ok
 test_make_controller_does_not_mutate_the_spec (test_reproducibility.ExperimentSetupTests.test_make_controller_does_not_mutate_the_spec) ... ok
@@ -107,7 +118,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 3.787s
+Ran 115 tests in 9.269s
 
 OK
 
@@ -115,9 +126,9 @@ OK
 Name                             Stmts   Miss  Cover   Missing
 --------------------------------------------------------------
 src/streambatch/__init__.py          4      0   100%
-src/streambatch/controllers.py     166      0   100%
+src/streambatch/controllers.py     197      0   100%
 src/streambatch/realtime.py        141      0   100%
 src/streambatch/simulator.py       182      3    98%   203, 206, 209
 src/streambatch/workloads.py        44      0   100%
 --------------------------------------------------------------
-TOTAL                              537      3    99%
+TOTAL                              568      3    99%
