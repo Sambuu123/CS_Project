@@ -21,7 +21,7 @@ RA-CPU, 100 мс тутам:
     W = min(20, max(2, W))
 ```
 
-RA-Opt (`optimal_wait`): `W`-г томьёогоор тооцно. RA-Adm (`admission.py`): RA-Opt дээр нэмж, 250 мс-т амжихгүй өгөгдлийг татгалзана.
+RA-Opt (`optimal_wait`): `W`-г томьёогоор тооцно. RA-K (`CountThresholdController`): RA-Opt-той ижил, гэхдээ хугацаа биш тоогоор багцыг эхлүүлнэ. RA-Adm (`admission.py`): RA-Opt дээр нэмж, 250 мс-т амжихгүй өгөгдлийг татгалзана.
 
 ## Гол томьёо
 

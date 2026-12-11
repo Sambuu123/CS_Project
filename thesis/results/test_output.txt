@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-11 23:53
+# Нэгж тестийн үр дүн — 2026-12-12 01:06
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
 test_deadline_violation_counts_late_events (test_additional.AnalyticSimulationTests.test_deadline_violation_counts_late_events) ... ok
@@ -51,6 +51,14 @@ test_baselines_conserve_events (test_baselines.FixedPointIntervalTests.test_base
 test_converges_to_analytic_fixed_point (test_baselines.FixedPointIntervalTests.test_converges_to_analytic_fixed_point) ... ok
 test_interval_is_mean_service_over_rho (test_baselines.FixedPointIntervalTests.test_interval_is_mean_service_over_rho) ... ok
 test_keeps_interval_without_samples_and_respects_limits (test_baselines.FixedPointIntervalTests.test_keeps_interval_without_samples_and_respects_limits) ... ok
+test_all_events_complete_and_cost_is_below_the_wait_rule (test_count_threshold.ControllerTests.test_all_events_complete_and_cost_is_below_the_wait_rule) ... ok
+test_sets_trigger_and_keeps_safety_timer (test_count_threshold.ControllerTests.test_sets_trigger_and_keeps_safety_timer) ... ok
+test_trigger_never_exceeds_batch (test_count_threshold.ControllerTests.test_trigger_never_exceeds_batch) ... ok
+test_degenerate_inputs (test_count_threshold.OptimalCountTests.test_degenerate_inputs) ... ok
+test_grows_with_cpu_price (test_count_threshold.OptimalCountTests.test_grows_with_cpu_price) ... ok
+test_matches_brute_force (test_count_threshold.OptimalCountTests.test_matches_brute_force) ... ok
+test_default_is_unchanged (test_count_threshold.TriggerTests.test_default_is_unchanged) ... ok
+test_trigger_starts_batch_before_it_is_full (test_count_threshold.TriggerTests.test_trigger_starts_batch_before_it_is_full) ... ok
 test_backlog_and_memory_pressure_grow_batch (test_cpu_budget.CpuBudgetTests.test_backlog_and_memory_pressure_grow_batch) ... ok
 test_high_cpu_lengthens_wait (test_cpu_budget.CpuBudgetTests.test_high_cpu_lengthens_wait) ... ok
 test_holds_inside_the_cpu_band (test_cpu_budget.CpuBudgetTests.test_holds_inside_the_cpu_band) ... ok
@@ -145,7 +153,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 143 tests in 6.989s
+Ran 151 tests in 7.055s
 
 OK
 
@@ -153,9 +161,9 @@ Name                             Stmts   Miss  Cover   Missing
 --------------------------------------------------------------
 src/streambatch/__init__.py          5      0   100%
 src/streambatch/admission.py        49      0   100%
-src/streambatch/controllers.py     209      0   100%
+src/streambatch/controllers.py     224      0   100%
 src/streambatch/realtime.py        160      0   100%
 src/streambatch/simulator.py       202      3    99%   227, 230, 233
 src/streambatch/workloads.py        72      0   100%
 --------------------------------------------------------------
-TOTAL                              697      3    99%
+TOTAL                              712      3    99%
