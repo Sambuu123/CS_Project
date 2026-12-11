@@ -83,7 +83,7 @@ class BatchGenerator:
     @staticmethod
     def ready(queue: FIFOEventQueue, now_ms: float, config: AdaptiveConfig) -> bool:
         return bool(queue) and (
-            len(queue) >= config.batch_size
+            len(queue) >= (config.trigger or config.batch_size)
             or now_ms + 1e-9 >= queue[0].arrival_ms + config.max_wait_ms
         )
 

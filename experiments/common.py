@@ -15,6 +15,7 @@ from streambatch import (
     AdaptiveConfig,
     AdmitAll,
     ClipperAimdController,
+    CountThresholdController,
     CpuBudgetController,
     DropExpired,
     EarlyDrop,
@@ -103,8 +104,8 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
             initial, memory_budget_bytes=cfg.memory_budget_bytes, **{**limits, **options}
         )
     limits["max_wait_ms"] = cfg.max_wait_ms
-    if kind == "ra_opt":
-        return OptimalWaitController(
+    if kind in ("ra_opt", "ra_k"):
+        return (OptimalWaitController if kind == "ra_opt" else CountThresholdController)(
             initial,
             memory_budget_bytes=cfg.memory_budget_bytes,
             prior_h_ms=float(options.pop("prior_h_ms", cfg.batch_overhead_ms)),

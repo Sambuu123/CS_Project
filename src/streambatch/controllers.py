@@ -9,10 +9,15 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class AdaptiveConfig:
-    """Current batch and maximum buffering-time settings."""
+    """Current batch and maximum buffering-time settings.
+
+    ``trigger`` events are enough to start a batch, which still takes up to
+    ``batch_size`` of them; by default a batch starts when it is full.
+    """
 
     batch_size: int
     max_wait_ms: float
+    trigger: int | None = None
 
 
 @dataclass(frozen=True)
@@ -234,6 +239,18 @@ def optimal_wait_ms(rate_per_ms: float, h_ms: float, c_ms: float, cpu_weight: fl
     return (math.sqrt(ratio) - 1) / rate_per_ms
 
 
+def optimal_count(rate_per_ms: float, h_ms: float, c_ms: float, cpu_weight: float) -> int:
+    """Queue length at which starting a batch minimizes mean latency + cpu_weight * CPU time per event.
+
+    With a batch of K started when the K-th event arrives, light load gives
+    J(K) = (K - 1) / (2 lambda) + h + c*K + cpu_weight * (c + h/K), minimal at
+    K* = sqrt(2 lambda cpu_weight h / (1 + 2 lambda c)).
+    """
+    if rate_per_ms <= 0 or h_ms <= 0:
+        return 1
+    return max(1, round(math.sqrt(2 * rate_per_ms * cpu_weight * h_ms / (1 + 2 * rate_per_ms * c_ms))))
+
+
 @dataclass
 class OptimalWaitController:
     """RA-Opt: the wait is set to the cost-optimal W* of the estimated model.
@@ -286,6 +303,26 @@ class OptimalWaitController:
             )
         wait = min(self.max_wait_ms, max(self.min_wait_ms, wait))
         self.config = AdaptiveConfig(batch, wait)
+        return self.config
+
+
+@dataclass
+class CountThresholdController(OptimalWaitController):
+    """RA-K: start a batch when the cost-optimal number of events is waiting.
+
+    Same online estimates as RA-Opt; only the rule for starting differs. The
+    wait limit of the initial config stays as a safety timer, so that a sudden
+    drop of the rate cannot strand a few events.
+    """
+
+    def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
+        wait = self.config.max_wait_ms
+        batch = super().update(snapshot).batch_size
+        trigger = self.config.trigger
+        if self.model.rate_per_ms is not None:
+            trigger = min(batch, optimal_count(
+                self.model.rate_per_ms, self.charged_h_ms, self.model.c_ms, self.cpu_weight))
+        self.config = AdaptiveConfig(batch, wait, trigger)
         return self.config
 
 

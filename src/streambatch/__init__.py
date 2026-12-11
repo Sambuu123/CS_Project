@@ -4,6 +4,7 @@ from .admission import AdmitAll, DropExpired, EarlyDrop, GuardedAdmission, Predi
 from .controllers import (
     AdaptiveConfig,
     ClipperAimdController,
+    CountThresholdController,
     CpuBudgetController,
     FixedController,
     FixedPointIntervalController,
@@ -11,6 +12,7 @@ from .controllers import (
     OnlineCostModel,
     OptimalWaitController,
     ResourceAwareController,
+    optimal_count,
     optimal_wait_ms,
 )
 from .simulator import BatchGenerator, FIFOEventQueue, SimulationConfig, SimulationResult, run_simulation
@@ -21,6 +23,7 @@ __all__ = [
     "AdmitAll",
     "BatchGenerator",
     "ClipperAimdController",
+    "CountThresholdController",
     "CpuBudgetController",
     "DropExpired",
     "EarlyDrop",
@@ -37,6 +40,7 @@ __all__ = [
     "SimulationConfig",
     "SimulationResult",
     "Workload",
+    "optimal_count",
     "optimal_wait_ms",
     "run_simulation",
     "capacity_per_s",
