@@ -1,6 +1,5 @@
-# Нэгж тестийн үр дүн — 2026-12-11 18:50
+# Нэгж тестийн үр дүн — 2026-12-11 23:53
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
-
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
 test_deadline_violation_counts_late_events (test_additional.AnalyticSimulationTests.test_deadline_violation_counts_late_events) ... ok
 test_empty_workload_yields_zero_metrics (test_additional.AnalyticSimulationTests.test_empty_workload_yields_zero_metrics) ... ok
@@ -30,6 +29,19 @@ test_different_seeds_give_different_streams (test_additional.WorkloadTests.test_
 test_duration_parameter_scales_workloads (test_additional.WorkloadTests.test_duration_parameter_scales_workloads) ... ok
 test_event_count_matches_rate (test_additional.WorkloadTests.test_event_count_matches_rate) ... ok
 test_zero_rate_segment_produces_no_events (test_additional.WorkloadTests.test_zero_rate_segment_produces_no_events) ... ok
+test_admit_threshold_and_early_drop (test_admission.PredictionTests.test_admit_threshold_and_early_drop) ... ok
+test_invalid_margin (test_admission.PredictionTests.test_invalid_margin) ... ok
+test_prediction_by_hand (test_admission.PredictionTests.test_prediction_by_hand) ... ok
+test_prediction_grows_with_queue_and_follows_observed_cost (test_admission.PredictionTests.test_prediction_grows_with_queue_and_follows_observed_cost) ... ok
+test_rejected_events_are_not_stored (test_admission.RealtimeTests.test_rejected_events_are_not_stored) ... ok
+test_default_and_admit_all_are_identical (test_admission.SimulatorTests.test_default_and_admit_all_are_identical) ... ok
+test_everything_expired_leaves_an_empty_queue (test_admission.SimulatorTests.test_everything_expired_leaves_an_empty_queue) ... ok
+test_guarded_admission_meets_the_target_under_overload (test_admission.SimulatorTests.test_guarded_admission_meets_the_target_under_overload) ... ok
+test_no_rejections_without_overload (test_admission.SimulatorTests.test_no_rejections_without_overload) ... ok
+test_noise_is_seeded_and_off_by_default (test_admission.SimulatorTests.test_noise_is_seeded_and_off_by_default) ... ok
+test_queue_cap_bounds_the_queue (test_admission.SimulatorTests.test_queue_cap_bounds_the_queue) ... ok
+test_wrong_prior_is_corrected_online (test_admission.SimulatorTests.test_wrong_prior_is_corrected_online) ... ok
+test_shape_mean_and_errors (test_admission.TraceTests.test_shape_mean_and_errors) ... ok
 test_additive_increase_while_within_slo (test_baselines.ClipperAimdTests.test_additive_increase_while_within_slo) ... ok
 test_limits_and_fixed_wait (test_baselines.ClipperAimdTests.test_limits_and_fixed_wait) ... ok
 test_multiplicative_decrease_on_slo_violation (test_baselines.ClipperAimdTests.test_multiplicative_decrease_on_slo_violation) ... ok
@@ -133,17 +145,17 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 130 tests in 4.800s
+Ran 143 tests in 6.989s
 
 OK
 
-# Кодын хамралт (coverage)
 Name                             Stmts   Miss  Cover   Missing
 --------------------------------------------------------------
-src/streambatch/__init__.py          4      0   100%
+src/streambatch/__init__.py          5      0   100%
+src/streambatch/admission.py        49      0   100%
 src/streambatch/controllers.py     209      0   100%
-src/streambatch/realtime.py        149      0   100%
-src/streambatch/simulator.py       182      3    98%   204, 207, 210
-src/streambatch/workloads.py        62      0   100%
+src/streambatch/realtime.py        160      0   100%
+src/streambatch/simulator.py       202      3    99%   227, 230, 233
+src/streambatch/workloads.py        72      0   100%
 --------------------------------------------------------------
-TOTAL                              606      3    99%
+TOTAL                              697      3    99%
