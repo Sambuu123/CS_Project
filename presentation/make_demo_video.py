@@ -144,6 +144,24 @@ def cost_curve() -> dict:
     }
 
 
+GEN_LABELS = {
+    "latency_only": "Сааталд суурилсан", "fixed_128": "Тогтмол 128/20", "das": "Das (тогтмол цэг)",
+    "cpu_budget": "RA-CPU", "clipper": "Clipper (AIMD)", "fixed_128_w10": "Тогтмол 128/10", "ra_opt": "RA-Opt",
+}
+
+
+def generalization() -> dict:
+    rows = {r["policy"]: r for r in load_csv(RESULTS / "generalization" / "overall.csv")}
+    order = sorted(GEN_LABELS, key=lambda k: -float(rows[k]["mean_regret"]))
+    verdict = load_csv(RESULTS / "confirm_batchcap" / "verdict.csv")[0]
+    return {
+        "labels": [GEN_LABELS[k] for k in order], "keys": order,
+        "regret": [100 * float(rows[k]["mean_regret"]) for k in order],
+        "ra_best": rows["ra_opt"]["best_cost_cells"], "ra_max": 100 * float(rows["ra_opt"]["max_regret"]),
+        "confirm": f'{verdict["significantly_better"]}/{verdict["cells"]}', "worse": verdict["worse_cells"],
+    }
+
+
 def demo_lines() -> list[str]:
     run = subprocess.run([sys.executable, str(ROOT / "demo.py"), "bursty", "--delay", "0"],
                          capture_output=True, text=True, check=True, cwd=ROOT)
@@ -165,6 +183,8 @@ def headline_numbers() -> dict[str, str]:
         "regret": f"{100 * regret:.2f}%", "gain_max": f"{max(gains):.0f}%",
         "gain_count": f"{sum(g > 0 for g in gains)}/{len(gains)}",
     }
+    tests = RESULTS / "test_output.txt"
+    numbers["tests"] = next((line.split()[1] for line in tests.read_text().splitlines() if line.startswith("Ran ")), "?")
     overview_path = RESULTS / "realtime_optimal" / "robust_overview.csv"
     if overview_path.exists():
         rows = {r["policy"]: r for r in load_csv(overview_path) if r["workload"] == "steady"}
@@ -181,12 +201,15 @@ def headline_numbers() -> dict[str, str]:
 
 def scene_title(fig, p: float, data: dict) -> None:
     a = ease(window(p, 0, 0.35))
-    fig.text(0.5, 0.62, "Бодит цагийн өгөгдлийн урсгал боловсруулахад\nнөөцийн төлөвт тулгуурласан дасан зохицох багцлалт",
-             ha="center", va="center", fontsize=50, fontweight="bold", alpha=a, linespacing=1.4)
-    fig.text(0.5, 0.42, "Resource-Aware Adaptive Batching for Real-Time Data Stream Processing",
+    fig.text(0.5, 0.64, "Бодит цагийн өгөгдлийн урсгал боловсруулахад\nнөөцийн төлөвт тулгуурласан\nдасан зохицох багцлалт",
+             ha="center", va="center", fontsize=42, fontweight="bold", alpha=a, linespacing=1.45, color=INK)
+    fig.text(0.5, 0.41, "Resource-Aware Adaptive Batching for Real-Time Data Stream Processing",
              ha="center", fontsize=26, color=MUTED, alpha=a)
     b = ease(window(p, 0.3, 0.6))
-    fig.text(0.5, 0.28, "Компьютерын ухааны төсөл  ·  ШУТИС  ·  2026", ha="center", fontsize=26, color=C_RA, alpha=b)
+    c = ease(window(p, 0.5, 0.8))
+    fig.text(0.5, 0.18, "Асуудал  →  арга  →  симуляц  →  RA-Opt  →  програм  →  шинэ туршилт  →  үр дүн",
+             ha="center", fontsize=21, color=MUTED, alpha=c)
+    fig.text(0.5, 0.29, "Компьютерын ухааны төсөл  ·  ШУТИС  ·  2026", ha="center", fontsize=26, color=C_RA, alpha=b)
 
 
 def scene_problem(fig, p: float, data: dict) -> None:
@@ -309,21 +332,71 @@ def scene_ra_opt(fig, p: float, data: dict) -> None:
 
 def scene_terminal(fig, p: float, data: dict) -> None:
     header(fig, 4, "Ажиллаж буй програм:  python3 demo.py bursty")
-    lines = data["demo"]
-    ax = fig.add_axes([0.04, 0.12, 0.92, 0.76])
+    lines = ["$ python3 demo.py bursty"] + data["demo"]
+    split = next(i for i, line in enumerate(lines) if line.startswith("2."))
+    first = p < 0.55
+    page = lines[:split] if first else lines[split:]
+    q = window(p, 0.02, 0.4) if first else window(p, 0.57, 0.8)
+    ax = fig.add_axes([0.04, 0.13, 0.92, 0.75])
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     ax.add_patch(plt.Rectangle((0, 0), 1, 1, color="#1f1e1d", transform=ax.transAxes))
-    shown = int((len(lines) + 1) * ease(window(p, 0.03, 0.7)))
-    all_lines = ["$ python3 demo.py bursty"] + lines
-    step = 0.96 / len(all_lines)
-    for i, line in enumerate(all_lines[: shown + 1]):
-        color = "#9be3c0" if i == 0 else ("#c9b8ff" if line[:2].strip()[:1].isdigit() and "." in line[:3] else "#f2f1ec")
-        ax.text(0.012, 0.985 - step * i, line, family="DejaVu Sans Mono", fontsize=12.5, color=color, va="top")
-    caption(fig, "Арга секунд тутам багц, хүлээх хугацаагаа өөрчилж, дүгнэлтээ гаргана")
+    shown = int(len(page) * ease(q)) + 1
+    step = 0.95 / max(len(page), 14)
+    size = 17 if first else 23
+    for i, line in enumerate(page[:shown]):
+        color = "#f2f1ec"
+        if line.startswith("$"):
+            color = "#9be3c0"
+        elif line[:2].strip()[:1].isdigit() and "." in line[:3]:
+            color = "#c9b8ff"
+        elif "←" in line or "✓" in line:
+            color = "#ffd36b"
+        ax.text(0.015, 0.95 - step * i, line, family="DejaVu Sans Mono", fontsize=size, color=color, va="baseline")
+    if first:
+        caption(fig, "4-р секундэд дараалал өсөхөд арга багцаа 32 → 128 болгож, хүлээх хугацааг уртасгана")
+    else:
+        caption(fig, "Сааталд суурилсан аргаас P95 саатал 60%-иар бага, сайн тогтмол тохиргоотой бараг ижил")
+
+
+def scene_generalization(fig, p: float, data: dict) -> None:
+    header(fig, 5, "Шинэ туршилт: урьд хараагүй 16 нөхцөл")
+    g = data["gen"]
+    ax = fig.add_axes([0.17, 0.2, 0.38, 0.6])
+    grow = ease(window(p, 0.05, 0.45))
+    colors = [C_OPT if k == "ra_opt" else ("#a8a69d" if k != "clipper" and k != "das" else C_FIX) for k in g["keys"]]
+    ys = list(range(len(g["labels"])))
+    ax.barh(ys, [v * grow for v in g["regret"]], color=colors, height=0.62)
+    for y, v in zip(ys, g["regret"]):
+        if grow > 0.95:
+            ax.text(v + 1.5, y, f"{v:.1f}%", va="center", fontsize=20, fontweight="bold",
+                    color=C_OPT if g["keys"][y] == "ra_opt" else INK)
+    ax.set_yticks(ys, g["labels"], fontsize=20)
+    for tick, key in zip(ax.get_yticklabels(), g["keys"]):
+        if key == "ra_opt":
+            tick.set_color(C_OPT); tick.set_fontweight("bold")
+    ax.set_xlim(0, 100); ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Хамгийн сайн тогтмол W-ээс илүү зардал (дундаж %)", fontsize=18)
+    ax.set_title("4 ачааллын хэлбэр × 4 зардлын тохиргоо, дахин тааруулаагүй", fontsize=19, color=MUTED, pad=14)
+    cards = [
+        (f"{g['ra_best']}/16", "нөхцөлд RA-Opt\nхамгийн бага зардалтай", C_OPT),
+        (g["confirm"], f"шинэ seed-ээр батлагдсан\nсайжруулалт, муудсан нь {g['worse']}", C_RA),
+        ("8–28%", "RA-Opt-CPU: бодит CPU\nзардал бага (320 хэмжилт)", C_FIX),
+    ]
+    for i, (big, small, color) in enumerate(cards):
+        a = ease(window(p, 0.45 + 0.12 * i, 0.57 + 0.12 * i))
+        cx = fig.add_axes([0.6, 0.6 - 0.21 * i, 0.36, 0.18]); cx.axis("off")
+        cx.add_patch(plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=GRID, linewidth=2, alpha=a,
+                                   transform=cx.transAxes))
+        cx.text(0.06, 0.5, big, va="center", fontsize=42, fontweight="bold", color=color, alpha=a)
+        cx.text(0.46, 0.5, small, va="center", fontsize=17, color=INK, alpha=a, linespacing=1.3)
+    if p < 0.5:
+        caption(fig, "Clipper (AIMD), Das нарын нийтлэгдсэн аргуудтай ижил нөхцөлд харьцуулав")
+    else:
+        caption(fig, f"RA-Opt дунджаар 0.5%, хамгийн ихдээ {g['ra_max']:.1f}%: зардлын h, c-г өөрөө үнэлдэг учраас")
 
 
 def scene_results(fig, p: float, data: dict) -> None:
-    header(fig, 5, "Тоон үр дүн")
+    header(fig, 6, "Тоон үр дүн")
     n = data["numbers"]
     cards = [
         (n["improvement"], "P95 саатлын бууралт\n(огцом ачаалал, сааталд суурилсан\nсуурь аргатай харьцуулахад)", C_RA),
@@ -333,7 +406,7 @@ def scene_results(fig, p: float, data: dict) -> None:
     ]
     if "real_busy" in n:
         cards.append((f"{n['real_busy']} / {n['real_cpu']}", f"бодит дискэнд, {n['real_runs']} хэмжилт:\nW 2→20 мс үед завгүй / CPU\nбууралт (зардал = I/O хүлээлт)", C_FIX))
-    cards.append(("104", "нэгж тест, кодын\nхамралт 99%,\nүр дүн давтагддаг", INK))
+    cards.append((n["tests"], "нэгж тест, кодын\nхамралт 99%,\nүр дүн давтагддаг", INK))
     cols = 3
     for i, (big, small, color) in enumerate(cards):
         a = ease(window(p, 0.05 + 0.1 * i, 0.15 + 0.1 * i))
@@ -347,25 +420,26 @@ def scene_results(fig, p: float, data: dict) -> None:
 
 
 def scene_conclusion(fig, p: float, data: dict) -> None:
-    header(fig, 6, "Дүгнэлт")
+    header(fig, 7, "Дүгнэлт")
     bullets = [
         "Хуримтлалын үед B-г томруулах ёстой; жижигрүүлбэл хүчин чадал алдагдана",
         "W нь саатал ба CPU-ийн солилцоог тодорхойлно: W* томьёогоор шууд тооцогдоно",
         "Дасан зохицох арга ачаалал урьдчилан мэдэгдэхгүй үед хамгийн ашигтай",
         "Сайн сонгосон тогтмол тохиргоог ерөнхийдөө давдаггүй",
-        "Бодит системд багцын зардал голчлон I/O хүлээлт: хүлээх нь CPU бараг хэмнэхгүй",
-        "Цаашид: Flink/Spark дээр, P95-ын загвар, нийтлэгдсэн аргуудтай харьцуулах",
+        "RA-Opt урьд хараагүй 16 нөхцөлд хамгийн сайн тогтмол W-ээс дунджаар 0.5% л зөрсөн",
+        "Бодит системд хүлээх нь зөвхөн CPU-ийг хэмнэнэ: RA-Opt-CPU үүнийг хэмжиж тооцдог",
+        "Цаашид: Flink/Spark дээр турших, P95-ын загвар, олон боловсруулагч",
     ]
     for i, text in enumerate(bullets):
         a = ease(window(p, 0.05 + 0.1 * i, 0.15 + 0.1 * i))
-        fig.text(0.06, 0.76 - 0.1 * i, f"{i + 1}.  {text}", fontsize=26, alpha=a)
+        fig.text(0.06, 0.79 - 0.095 * i, f"{i + 1}.  {text}", fontsize=25, alpha=a)
     a = ease(window(p, 0.8, 0.95))
     fig.text(0.5, 0.1, "Баярлалаа", ha="center", fontsize=40, fontweight="bold", color=C_RA, alpha=a)
 
 
 SCENES = [
-    (scene_title, 6), (scene_problem, 13), (scene_simulation, 30), (scene_ra_opt, 29),
-    (scene_terminal, 14), (scene_results, 14), (scene_conclusion, 9),
+    (scene_title, 5), (scene_problem, 12), (scene_simulation, 24), (scene_ra_opt, 23),
+    (scene_terminal, 18), (scene_generalization, 16), (scene_results, 11), (scene_conclusion, 9),
 ]
 
 
@@ -373,7 +447,7 @@ def preview(data: dict, directory: Path) -> None:
     """Write a few still frames per scene for checking the layout."""
     fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
     for index, (scene, _) in enumerate(SCENES):
-        for p in (0.3, 0.6, 1.0):
+        for p in (0.3, 0.45, 0.6, 1.0):
             fig.clf()
             scene(fig, p, data)
             fig.savefig(directory / f"scene{index + 1}_{int(p * 100):03d}.png", dpi=50)
@@ -381,7 +455,8 @@ def preview(data: dict, directory: Path) -> None:
 
 def main() -> None:
     data = {"bursty": bursty_traces(), "opt": ra_opt_trace(), "cost": cost_curve(),
-            "demo": demo_lines(), "numbers": headline_numbers()}
+            "demo": demo_lines(), "numbers": headline_numbers(),
+            "gen": generalization()}
     if len(sys.argv) > 2 and sys.argv[1] == "--preview":
         preview(data, Path(sys.argv[2]))
         return
@@ -400,7 +475,9 @@ def main() -> None:
         for f in range(frames):
             fig.clf()
             scene(fig, f / max(1, frames - 1), data)
-            fig.text(0.985, 0.015, f"{index + 1}/{len(SCENES)}", ha="right", fontsize=14, color=MUTED)
+            done = (sum(d for _, d in SCENES[:index]) + seconds * f / max(1, frames - 1)) / total
+            fig.patches.append(plt.Rectangle((0, 0), done, 0.006, transform=fig.transFigure,
+                                             facecolor=C_RA, alpha=0.6, figure=fig))
             fig.canvas.draw()
             ffmpeg.stdin.write(fig.canvas.buffer_rgba())
         print(f"  {scene.__name__} done", flush=True)
