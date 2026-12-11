@@ -13,7 +13,7 @@ from .controllers import (
     optimal_wait_ms,
 )
 from .simulator import BatchGenerator, FIFOEventQueue, SimulationConfig, SimulationResult, run_simulation
-from .workloads import Workload, standard_workloads
+from .workloads import Workload, capacity_per_s, heldout_workloads, standard_workloads
 
 __all__ = [
     "AdaptiveConfig",
@@ -32,5 +32,7 @@ __all__ = [
     "Workload",
     "optimal_wait_ms",
     "run_simulation",
+    "capacity_per_s",
+    "heldout_workloads",
     "standard_workloads",
 ]

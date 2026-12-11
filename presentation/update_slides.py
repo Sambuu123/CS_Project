@@ -146,6 +146,9 @@ def ra_opt_slide(prs, layout):
     clipper = [-100 * float(r["relative"]) for r in load(ROOT / "results" / "baselines" / "paired.csv")
                if r["ours"] == "ra_opt" and r["baseline"] == "clipper_j"]
     base_lo, base_hi = min(clipper), max(clipper)
+    overall = {r["policy"]: float(r["mean_regret"]) for r in load(ROOT / "results" / "generalization" / "overall.csv")}
+    gen_ours = 100 * overall.pop("ra_opt")
+    gen_lo, gen_hi = 100 * min(overall.values()), 100 * max(overall.values())
     text_box(slide, LEFT, Emu(1250000), Emu(5600000), Emu(1300000), [
         [("Зардал: ", True), ("J = дундаж саатал + α × нэг өгөгдлийн CPU хугацаа", False)],
         [("Хамгийн бага J өгөх W:", True)],
@@ -155,7 +158,8 @@ def ra_opt_slide(prs, layout):
         "Ирэх хурд λ, бэлтгэл h, боловсруулалт c-г ажиллах явцад үнэлж, W-г 0.1 с тутам томьёогоор тооцно",
         f"Томьёоны W* симуляцаар хайсан хамгийн сайн W-ээс {100 * regret:.2f}%-иас бага зөрсөн",
         f"RA-CPU-ээс {sum(g > 0 for g in gains)} нөхцөлд бүгдэд нь бага зардалтай ({100 * max(gains):.0f}% хүртэл)",
-        f"Ачааллыг урьдчилан мэддэг шилдэг тогтмол W-ээс {100 * gap:.1f}%-иас ихгүй зөрнө",
+        f"Шинэ 16 нөхцөлд (өөр ачаалал, h, c) шилдэг тогтмол тохиргооноос дунджаар {gen_ours:.1f}% зөрнө "
+        f"(бусад арга {gen_lo:.0f}–{gen_hi:.0f}%)",
         f"Clipper AIMD-ээс 4 нөхцөлд бүгдэд нь {base_lo:.1f}–{base_hi:.1f}%-иар бага зардалтай",
     ], size=16, bullets=True)
     # J(W) curve: formula vs simulation, lambda = 900/s, alpha = 20
@@ -205,7 +209,9 @@ def ra_opt_slide(prs, layout):
         "Шинэ арга RA-Opt ирэх хурдыг ажиллах явцад үнэлж, W-г томьёогоор шууд тооцно. Симуляцид RA-CPU-ээс бүх "
         f"нөхцөлд бага зардалтай, урьдчилан тохируулсан шилдэг тогтмол тохиргооноос {100 * gap:.1f} хувиас ихгүй зөрсөн. "
         "Clipper системийн AIMD аргыг ижил нөхцөлд хэрэгжүүлж, параметрийг нь шударгаар сонгож харьцуулахад RA-Opt "
-        f"бүх нөхцөлд {base_lo:.1f}-{base_hi:.1f} хувиар бага зардалтай байсан.")
+        f"бүх нөхцөлд {base_lo:.1f}-{base_hi:.1f} хувиар бага зардалтай байсан. Зохиохдоо ашиглаагүй шинэ ачаалал, "
+        f"өөр зардлын параметртэй 16 нөхцөлд дахин тааруулалгүй туршихад RA-Opt шилдэг тогтмол тохиргооноос дунджаар "
+        f"{gen_ours:.1f} хувь зөрсөн бол бусад аргууд {gen_lo:.0f}-{gen_hi:.0f} хувь зөрсөн.")
     return slide
 
 

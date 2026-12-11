@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-11 10:56
+# Нэгж тестийн үр дүн — 2026-12-11 16:01
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
@@ -61,6 +61,12 @@ test_memory_pressure_at_threshold_reduces_configuration (test_extended.Controlle
 test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
 test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
 test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_ra_opt_has_lowest_mean_and_worst_case_regret (test_generalization.GeneralizationResultTests.test_ra_opt_has_lowest_mean_and_worst_case_regret) ... ok
+test_stored_run_is_reproduced (test_generalization.GeneralizationResultTests.test_stored_run_is_reproduced) ... ok
+test_capacity_formula (test_generalization.HeldoutWorkloadTests.test_capacity_formula) ... ok
+test_shape_is_fixed_by_shape_seed_and_scales_linearly (test_generalization.HeldoutWorkloadTests.test_shape_is_fixed_by_shape_seed_and_scales_linearly) ... ok
+test_shapes_are_new_contiguous_and_scaled (test_generalization.HeldoutWorkloadTests.test_shapes_are_new_contiguous_and_scaled) ... ok
+test_prior_override_is_used_and_default_follows_config (test_generalization.RaOptPriorTests.test_prior_override_is_used_and_default_follows_config) ... ok
 test_follows_a_cost_change (test_optimal.OnlineCostModelTests.test_follows_a_cost_change) ... ok
 test_keeps_priors_when_all_batches_have_one_size (test_optimal.OnlineCostModelTests.test_keeps_priors_when_all_batches_have_one_size) ... ok
 test_rate_is_exponentially_smoothed (test_optimal.OnlineCostModelTests.test_rate_is_exponentially_smoothed) ... ok
@@ -118,7 +124,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 115 tests in 9.269s
+Ran 121 tests in 9.165s
 
 OK
 
@@ -129,6 +135,6 @@ src/streambatch/__init__.py          4      0   100%
 src/streambatch/controllers.py     197      0   100%
 src/streambatch/realtime.py        141      0   100%
 src/streambatch/simulator.py       182      3    98%   203, 206, 209
-src/streambatch/workloads.py        44      0   100%
+src/streambatch/workloads.py        62      0   100%
 --------------------------------------------------------------
-TOTAL                              568      3    99%
+TOTAL                              586      3    99%

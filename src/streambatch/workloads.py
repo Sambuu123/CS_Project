@@ -77,3 +77,44 @@ def standard_workloads(duration_s: float = 15.0) -> tuple[Workload, ...]:
         ),
         Workload("sinusoidal", duration_s, tuple(sinusoidal)),
     )
+
+
+def capacity_per_s(batch_overhead_ms: float, per_event_ms: float, batch_size: int = 128) -> float:
+    """Throughput of back-to-back full batches, b / (h + c*b), in events/s."""
+    return 1000.0 * batch_size / (batch_overhead_ms + per_event_ms * batch_size)
+
+
+def heldout_workloads(capacity: float, duration_s: float = 15.0, shape_seed: int = 2027) -> tuple[Workload, ...]:
+    """Shapes never used while designing the controllers, scaled to ``capacity``.
+
+    ``shape_seed`` fixes the random on/off and noise pattern, so every policy
+    and arrival seed sees the same shape; arrivals still vary with the seed.
+    """
+    rng = random.Random(shape_seed)
+
+    def piecewise(step_s: float, level) -> tuple[RateSegment, ...]:
+        segments, t = [], 0.0
+        while t < duration_s - 1e-9:
+            end = min(duration_s, t + step_s)
+            segments.append(RateSegment(t, end, capacity * level((t + end) / 2.0)))
+            t = end
+        return tuple(segments)
+
+    on_off, t, high = [], 0.0, False
+    while t < duration_s:
+        end = min(duration_s, t + rng.expovariate(1.0))
+        on_off.append(RateSegment(t, end, capacity * (0.85 if high else 0.3)))
+        t, high = end, not high
+    noise = [rng.gauss(0.0, 0.08) for _ in range(int(duration_s / 0.5) + 1)]
+
+    return (
+        Workload("ramp", duration_s, piecewise(0.5, lambda m: 0.2 + 0.7 * m / duration_s)),
+        Workload("onoff", duration_s, tuple(on_off)),
+        Workload("flash", duration_s, (
+            RateSegment(0.0, 6.0, 0.4 * capacity),
+            RateSegment(6.0, 7.5, 1.2 * capacity),
+            RateSegment(7.5, duration_s, 0.4 * capacity),
+        )),
+        Workload("diurnal", duration_s, piecewise(0.5, lambda m: max(0.05, 0.55 + 0.3 * math.sin(
+            2 * math.pi * m / duration_s - math.pi / 2) + noise[int(m / 0.5)]))),
+    )

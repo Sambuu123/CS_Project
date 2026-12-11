@@ -100,8 +100,8 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
         return OptimalWaitController(
             initial,
             memory_budget_bytes=cfg.memory_budget_bytes,
-            prior_h_ms=cfg.batch_overhead_ms,
-            prior_c_ms=cfg.per_event_service_ms,
+            prior_h_ms=float(options.pop("prior_h_ms", cfg.batch_overhead_ms)),
+            prior_c_ms=float(options.pop("prior_c_ms", cfg.per_event_service_ms)),
             **{**limits, **options},
         )
     if kind == "latency_only":
