@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import math
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -118,3 +120,21 @@ def heldout_workloads(capacity: float, duration_s: float = 15.0, shape_seed: int
         Workload("diurnal", duration_s, piecewise(0.5, lambda m: max(0.05, 0.55 + 0.3 * math.sin(
             2 * math.pi * m / duration_s - math.pi / 2) + noise[int(m / 0.5)]))),
     )
+
+
+def trace_workload(path: Path, day: int, capacity: float, duration_s: float = 15.0, mean_load: float = 0.6) -> Workload:
+    """One day of a recorded request log, compressed into ``duration_s`` seconds.
+
+    The file holds requests per minute. The shape (and so the peaks) is the
+    recorded one; the mean rate is set to ``mean_load`` times ``capacity``.
+    Within a minute arrivals are Poisson, because the log has 1 s resolution.
+    """
+    with path.open(encoding="utf-8") as file:
+        counts = [int(row["requests"]) for row in csv.DictReader(file) if int(row["day"]) == day]
+    if not counts:
+        raise ValueError(f"no data for day {day}")
+    step = duration_s / len(counts)
+    scale = mean_load * capacity * len(counts) / sum(counts)
+    return Workload(f"nasa_{day}", duration_s, tuple(
+        RateSegment(i * step, (i + 1) * step, n * scale) for i, n in enumerate(counts)
+    ))

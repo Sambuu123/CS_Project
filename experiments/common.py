@@ -13,12 +13,18 @@ from typing import Callable
 
 from streambatch import (
     AdaptiveConfig,
+    AdmitAll,
     ClipperAimdController,
     CpuBudgetController,
+    DropExpired,
+    EarlyDrop,
     FixedController,
     FixedPointIntervalController,
+    GuardedAdmission,
     LatencyOnlyController,
     OptimalWaitController,
+    PredictiveAdmission,
+    QueueCap,
     ResourceAwareController,
     SimulationConfig,
     Workload,
@@ -74,6 +80,7 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
     """Build a controller from a picklable description."""
     options = dict(spec)
     kind = options.pop("kind")
+    options.pop("admission", None)
     initial = AdaptiveConfig(
         int(options.pop("batch", cfg.initial_batch_size)),
         float(options.pop("wait", cfg.initial_max_wait_ms)),
@@ -130,6 +137,14 @@ POLICIES: dict[str, dict[str, object]] = {
 }
 
 
+def make_admission(spec: dict[str, object], target_ms: float):
+    """Build the admission policy named by ``spec["admission"]``, e.g. ``("cap", 100)``."""
+    name, *args = spec.get("admission", ("none",))
+    return {"none": AdmitAll, "cap": QueueCap, "expired": DropExpired,
+            "early": EarlyDrop, "ra_adm": GuardedAdmission, "ra_adm_noguard": PredictiveAdmission}[name](
+        *(() if name == "none" else args if name == "cap" else (target_ms, *args)))
+
+
 def factory(spec: dict[str, object]) -> Callable[[SimulationConfig], Controller]:
     return lambda cfg: make_controller(spec, cfg)
 
@@ -141,7 +156,8 @@ def controller_factories() -> dict[str, Callable[[SimulationConfig], Controller]
 def _run(job: tuple) -> dict[str, object]:
     labels, workload, seed, policy, spec, overrides = job
     config = replace(SimulationConfig(), **overrides)
-    result = run_simulation(workload, seed, factory(spec), config=config, policy_name=policy)
+    result = run_simulation(workload, seed, factory(spec), config=config, policy_name=policy,
+                            admission=make_admission(spec, config.latency_target_ms))
     return {**labels, **asdict(result)}
 
 

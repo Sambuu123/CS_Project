@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from .admission import Admission, AdmitAll
 from .controllers import ControlSnapshot, Controller
 from .simulator import BatchGenerator, FIFOEventQueue, SimulationConfig, _Event, _percentile
 from .workloads import Workload
@@ -121,11 +122,13 @@ def run_realtime(
     directory: Path,
     config: SimulationConfig | None = None,
     policy_name: str = "custom",
+    admission: Admission | None = None,
 ) -> RealtimeResult:
     """Run one workload in real time; ``directory`` must be on a real disk."""
     cfg = config or SimulationConfig()
     arrivals = workload.arrivals_ms(seed)
     controller = controller_factory(cfg)
+    gate = admission or AdmitAll()
     queue = FIFOEventQueue()
     payloads: dict[int, bytes] = {}
     latencies: list[float] = []
@@ -147,32 +150,35 @@ def run_realtime(
         while cursor < len(arrivals) or queue:
             now = (time.perf_counter() - origin) * 1000.0
             while cursor < len(arrivals) and arrivals[cursor] <= now:
-                queue.append(_Event(cursor, arrivals[cursor]))
-                payloads[cursor] = _payload(cursor)
+                setting = controller.config
+                age = now - arrivals[cursor]
+                if gate.admit(len(queue), setting.batch_size, setting.max_wait_ms, 0.0, age):
+                    queue.append(_Event(cursor, arrivals[cursor]))
+                    payloads[cursor] = _payload(cursor)
                 cursor += 1
                 arrivals_since_update += 1
             peak_queue = max(peak_queue, len(queue))
             peak_buffer = max(peak_buffer, len(queue) * EVENT_BYTES)
 
             if now >= next_monitor:
-                controller.update(
-                    ControlSnapshot(
-                        now_ms=now,
-                        queue_length=len(queue),
-                        queue_growth=len(queue) - last_queue,
-                        oldest_wait_ms=max(0.0, now - queue[0].arrival_ms) if queue else 0.0,
-                        recent_p95_latency_ms=_percentile(
-                            latencies[-cfg.latency_sample_size :], 0.95
-                        ),
-                        cpu_utilization=min(1.0, window_busy_ms / max(1e-9, now - window_start)),
-                        memory_bytes=len(queue) * EVENT_BYTES,
-                        memory_budget_bytes=cfg.memory_budget_bytes,
-                        arrivals=arrivals_since_update,
-                        interval_ms=now - window_start,
-                        service_samples=tuple(service_since_update),
-                        cpu_samples=tuple(cpu_since_update),
-                    )
+                snapshot = ControlSnapshot(
+                    now_ms=now,
+                    queue_length=len(queue),
+                    queue_growth=len(queue) - last_queue,
+                    oldest_wait_ms=max(0.0, now - queue[0].arrival_ms) if queue else 0.0,
+                    recent_p95_latency_ms=_percentile(
+                        latencies[-cfg.latency_sample_size :], 0.95
+                    ),
+                    cpu_utilization=min(1.0, window_busy_ms / max(1e-9, now - window_start)),
+                    memory_bytes=len(queue) * EVENT_BYTES,
+                    memory_budget_bytes=cfg.memory_budget_bytes,
+                    arrivals=arrivals_since_update,
+                    interval_ms=now - window_start,
+                    service_samples=tuple(service_since_update),
+                    cpu_samples=tuple(cpu_since_update),
                 )
+                controller.update(snapshot)
+                gate.observe(snapshot)
                 arrivals_since_update = 0
                 service_since_update.clear()
                 cpu_since_update.clear()
@@ -184,6 +190,10 @@ def run_realtime(
 
             active = controller.config
             if BatchGenerator.ready(queue, now, active):
+                while queue and gate.expired(now - queue[0].arrival_ms, min(len(queue), active.batch_size)):
+                    payloads.pop(queue.popleft().event_id)
+                if not BatchGenerator.ready(queue, now, active):
+                    continue
                 batch = BatchGenerator.take(queue, active.batch_size)
                 start = (time.perf_counter() - origin) * 1000.0
                 cpu_start = time.process_time()

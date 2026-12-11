@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import math
+import random
 from collections import deque
 from dataclasses import dataclass
 from typing import Callable
 
+from .admission import Admission, AdmitAll
 from .controllers import (
     AdaptiveConfig,
     ControlSnapshot,
@@ -34,6 +36,11 @@ class SimulationConfig:
     # (start_ms, end_ms, factor): batches dispatched inside the window take
     # ``factor`` times longer, modelling CPU contention from another process.
     slowdowns: tuple[tuple[float, float, float], ...] = ()
+    # Optional departures from the h + c*b model (seeded): lognormal noise with
+    # mean 1 on every batch, and rare fixed-length stalls.
+    service_noise_sigma: float = 0.0
+    stall_probability: float = 0.0
+    stall_ms: float = 150.0
 
 
 @dataclass(frozen=True)
@@ -131,11 +138,18 @@ def run_simulation(
     config: SimulationConfig | None = None,
     policy_name: str = "custom",
     controller_trace: list[dict[str, object]] | None = None,
+    admission: Admission | None = None,
 ) -> SimulationResult:
-    """Run a FIFO simulation; optionally append controller observations."""
+    """Run a FIFO simulation; optionally append controller observations.
+
+    With ``admission`` some events may be turned away: they are the difference
+    between ``generated_events`` and ``completed_events``.
+    """
     cfg = config or SimulationConfig()
     arrivals = workload.arrivals_ms(seed)
     controller = controller_factory(cfg)
+    gate = admission or AdmitAll()
+    noise = random.Random(seed * 7919 + 1)
     queue = FIFOEventQueue()
     latencies: list[float] = []
     completion_times: list[float] = []
@@ -169,6 +183,10 @@ def run_simulation(
         active = controller.config
         if not BatchGenerator.ready(queue, now_ms, active):
             return False
+        while queue and gate.expired(now_ms - queue[0].arrival_ms, min(len(queue), active.batch_size)):
+            queue.popleft()
+        if not BatchGenerator.ready(queue, now_ms, active):
+            return False
         in_flight = BatchGenerator.take(queue, active.batch_size)
         count = len(in_flight)
         last_dispatched_batch_size = count
@@ -178,6 +196,11 @@ def run_simulation(
         for start_ms, end_ms, factor in cfg.slowdowns:
             if start_ms <= now_ms < end_ms:
                 service_ms *= factor
+        if cfg.service_noise_sigma:
+            sigma = cfg.service_noise_sigma
+            service_ms *= noise.lognormvariate(-sigma * sigma / 2, sigma)
+        if cfg.stall_probability and noise.random() < cfg.stall_probability:
+            service_ms += cfg.stall_ms
         completion_ms = now_ms + service_ms
         in_flight_service_ms = service_ms
         busy_intervals.append((now_ms, completion_ms))
@@ -220,7 +243,10 @@ def run_simulation(
             completion_ms = None
 
         while event_cursor < len(arrivals) and arrivals[event_cursor] <= now_ms:
-            queue.append(_Event(event_cursor, arrivals[event_cursor]))
+            active = controller.config
+            residual = completion_ms - now_ms if completion_ms is not None else 0.0
+            if gate.admit(len(queue), active.batch_size, active.max_wait_ms, residual, now_ms - arrivals[event_cursor]):
+                queue.append(_Event(event_cursor, arrivals[event_cursor]))
             event_cursor += 1
             arrivals_since_update += 1
 
@@ -252,6 +278,7 @@ def run_simulation(
             last_update_ms = now_ms
             previous = controller.config
             updated = controller.update(snapshot)
+            gate.observe(snapshot)
             if controller_trace is not None:
                 if updated.batch_size != previous.batch_size or updated.max_wait_ms != previous.max_wait_ms:
                     actions = []
