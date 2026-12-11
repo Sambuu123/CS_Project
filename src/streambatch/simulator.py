@@ -120,6 +120,7 @@ def _make_snapshot(
         arrivals=arrivals,
         interval_ms=interval_ms,
         service_samples=service_samples,
+        cpu_samples=service_samples,  # all simulated service time is CPU
     )
 
 

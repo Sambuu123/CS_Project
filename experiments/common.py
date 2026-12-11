@@ -102,6 +102,7 @@ def make_controller(spec: dict[str, object], cfg: SimulationConfig) -> Controlle
             memory_budget_bytes=cfg.memory_budget_bytes,
             prior_h_ms=float(options.pop("prior_h_ms", cfg.batch_overhead_ms)),
             prior_c_ms=float(options.pop("prior_c_ms", cfg.per_event_service_ms)),
+            charge=str(options.pop("charge", "service")),
             **{**limits, **options},
         )
     if kind == "latency_only":

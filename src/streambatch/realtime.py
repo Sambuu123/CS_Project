@@ -87,8 +87,13 @@ class SqliteProcessor:
         self._db.close()
 
 
-def calibrate(directory: Path, sizes: tuple[int, ...], repeats: int) -> list[tuple[int, float]]:
-    """Return (batch size, service time in ms) samples, sizes interleaved."""
+def calibrate(
+    directory: Path, sizes: tuple[int, ...], repeats: int, cpu_samples: list[tuple[int, float]] | None = None
+) -> list[tuple[int, float]]:
+    """Return (batch size, service time in ms) samples, sizes interleaved.
+
+    If ``cpu_samples`` is given, (batch size, process CPU ms) pairs are appended to it.
+    """
     samples = []
     with tempfile.TemporaryDirectory(dir=directory) as temp:
         processor = SqliteProcessor(Path(temp))
@@ -97,11 +102,14 @@ def calibrate(directory: Path, sizes: tuple[int, ...], repeats: int) -> list[tup
             for size in sizes:
                 batch = [_payload(next_id + i) for i in range(size)]
                 next_id += size
-                start = time.perf_counter()
+                start, cpu_start = time.perf_counter(), time.process_time()
                 processor.process(batch)
                 elapsed = (time.perf_counter() - start) * 1000.0
+                cpu = (time.process_time() - cpu_start) * 1000.0
                 if repeat:  # the first round only warms caches
                     samples.append((size, elapsed))
+                    if cpu_samples is not None:
+                        cpu_samples.append((size, cpu))
         processor.close()
     return samples
 
@@ -127,6 +135,7 @@ def run_realtime(
     peak_rss = _rss_bytes()
     arrivals_since_update = 0
     service_since_update: list[tuple[int, float]] = []
+    cpu_since_update: list[tuple[int, float]] = []
 
     with tempfile.TemporaryDirectory(dir=directory) as temp:
         processor = SqliteProcessor(Path(temp))
@@ -161,10 +170,12 @@ def run_realtime(
                         arrivals=arrivals_since_update,
                         interval_ms=now - window_start,
                         service_samples=tuple(service_since_update),
+                        cpu_samples=tuple(cpu_since_update),
                     )
                 )
                 arrivals_since_update = 0
                 service_since_update.clear()
+                cpu_since_update.clear()
                 last_queue = len(queue)
                 window_start, window_busy_ms = now, 0.0
                 peak_rss = max(peak_rss, _rss_bytes())
@@ -175,12 +186,15 @@ def run_realtime(
             if BatchGenerator.ready(queue, now, active):
                 batch = BatchGenerator.take(queue, active.batch_size)
                 start = (time.perf_counter() - origin) * 1000.0
+                cpu_start = time.process_time()
                 processor.process([payloads.pop(event.event_id) for event in batch])
+                cpu_batch = (time.process_time() - cpu_start) * 1000.0
                 done = (time.perf_counter() - origin) * 1000.0
                 busy_ms += done - start
                 window_busy_ms += done - start
                 batch_sizes.append(len(batch))
                 service_since_update.append((len(batch), done - start))
+                cpu_since_update.append((len(batch), cpu_batch))
                 latencies.extend(done - event.arrival_ms for event in batch)
                 continue
 

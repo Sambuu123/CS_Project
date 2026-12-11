@@ -31,6 +31,9 @@ class ControlSnapshot:
     arrivals: int = 0
     interval_ms: float = 0.0
     service_samples: tuple[tuple[int, float], ...] = ()
+    # (batch size, CPU ms) per batch: the part of the service time spent on CPU.
+    # In the simulator all service time is CPU; on a real disk it excludes I/O wait.
+    cpu_samples: tuple[tuple[int, float], ...] = ()
 
 
 class Controller(Protocol):
@@ -186,7 +189,10 @@ class OnlineCostModel:
         self.cost_decay = cost_decay
         self._sums = [0.0] * 5  # weight, sum b, sum b^2, sum s, sum b*s
 
-    def observe(self, snapshot: ControlSnapshot) -> None:
+    def observe(self, snapshot: ControlSnapshot, samples: tuple[tuple[int, float], ...] | None = None) -> None:
+        """Update from one snapshot; ``samples`` replaces its service samples."""
+        if samples is None:
+            samples = snapshot.service_samples
         if snapshot.interval_ms > 0:
             rate = snapshot.arrivals / snapshot.interval_ms
             if self.rate_per_ms is None:
@@ -194,7 +200,7 @@ class OnlineCostModel:
             else:
                 self.rate_per_ms += self.rate_weight * (rate - self.rate_per_ms)
         sums = self._sums
-        for size, service_ms in snapshot.service_samples:
+        for size, service_ms in samples:
             for i in range(5):
                 sums[i] *= self.cost_decay
             sums[0] += 1.0
@@ -235,6 +241,11 @@ class OptimalWaitController:
     Batch size follows the backlog exactly as in ``CpuBudgetController``.
     ``cpu_weight`` (alpha) is how many milliseconds of mean latency one
     millisecond of CPU time per event is worth.
+
+    With ``charge="cpu"`` only the CPU part of the batch overhead is charged:
+    a second model fits h_cpu + c_cpu*b to the per-batch CPU samples. As
+    E = c_cpu + h_cpu / x, the optimum keeps its closed form with h replaced
+    by h_cpu, while c still comes from the full service time (latency).
     """
 
     config: AdaptiveConfig
@@ -248,12 +259,22 @@ class OptimalWaitController:
     max_wait_ms: float = 100.0
     memory_pressure_ratio: float = 0.75
     batch_growth: float = 2.0
+    charge: str = "service"
 
     def __post_init__(self) -> None:
+        if self.charge not in ("service", "cpu"):
+            raise ValueError(f"unknown charge: {self.charge}")
         self.model = OnlineCostModel(self.prior_h_ms, self.prior_c_ms)
+        self.cpu_model = OnlineCostModel(self.prior_h_ms, self.prior_c_ms)
+
+    @property
+    def charged_h_ms(self) -> float:
+        return self.cpu_model.h_ms if self.charge == "cpu" else self.model.h_ms
 
     def update(self, snapshot: ControlSnapshot) -> AdaptiveConfig:
         self.model.observe(snapshot)
+        if self.charge == "cpu":
+            self.cpu_model.observe(snapshot, snapshot.cpu_samples)
         batch = self.config.batch_size
         wait = self.config.max_wait_ms
         memory_ratio = snapshot.memory_bytes / max(1, self.memory_budget_bytes)
@@ -261,7 +282,7 @@ class OptimalWaitController:
             batch = min(self.max_batch_size, math.ceil(batch * self.batch_growth))
         if self.model.rate_per_ms is not None:
             wait = optimal_wait_ms(
-                self.model.rate_per_ms, self.model.h_ms, self.model.c_ms, self.cpu_weight
+                self.model.rate_per_ms, self.charged_h_ms, self.model.c_ms, self.cpu_weight
             )
         wait = min(self.max_wait_ms, max(self.min_wait_ms, wait))
         self.config = AdaptiveConfig(batch, wait)
