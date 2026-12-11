@@ -87,3 +87,15 @@ class GeneralizationResultTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConfirmBatchCapResultTests(unittest.TestCase):
+    def test_preregistered_criteria_hold(self) -> None:
+        with (ROOT / "results" / "confirm_batchcap" / "summary.csv").open(encoding="utf-8") as file:
+            cells = list(csv.DictReader(file))
+        self.assertEqual(len(cells), 20)
+        self.assertLess(sum(float(c["j_change"]) for c in cells) / len(cells), 0)
+        for c in cells:  # no cell worse by > 0.5% with the CI above zero
+            self.assertFalse(float(c["j_change"]) > 0.005 and float(c["ci_low"]) > 0)
+        with (ROOT / "results" / "confirm_batchcap" / "verdict.csv").open(encoding="utf-8") as file:
+            self.assertEqual(next(csv.DictReader(file))["accepted"], "True")

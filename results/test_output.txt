@@ -1,4 +1,4 @@
-# Нэгж тестийн үр дүн — 2026-12-11 18:48
+# Нэгж тестийн үр дүн — 2026-12-11 18:50
 # PYTHONPATH=src python3 -m coverage run --source=src/streambatch -m unittest discover -s tests -v
 
 test_batch_size_one_sends_each_event_alone (test_additional.AnalyticSimulationTests.test_batch_size_one_sends_each_event_alone) ... ok
@@ -69,6 +69,7 @@ test_memory_pressure_at_threshold_reduces_configuration (test_extended.Controlle
 test_queue_growth_with_cpu_headroom_grows_batch (test_extended.ControllerBoundaryTests.test_queue_growth_with_cpu_headroom_grows_batch) ... ok
 test_waiting_threshold_never_exceeds_configured_maximum (test_extended.ControllerBoundaryTests.test_waiting_threshold_never_exceeds_configured_maximum) ... ok
 test_all_controllers_conserve_events_and_repeat_by_seed (test_extended.ExperimentIntegrityTests.test_all_controllers_conserve_events_and_repeat_by_seed) ... ok
+test_preregistered_criteria_hold (test_generalization.ConfirmBatchCapResultTests.test_preregistered_criteria_hold) ... ok
 test_ra_opt_has_lowest_mean_and_worst_case_regret (test_generalization.GeneralizationResultTests.test_ra_opt_has_lowest_mean_and_worst_case_regret) ... ok
 test_stored_run_is_reproduced (test_generalization.GeneralizationResultTests.test_stored_run_is_reproduced) ... ok
 test_capacity_formula (test_generalization.HeldoutWorkloadTests.test_capacity_formula) ... ok
@@ -132,7 +133,7 @@ test_longer_wait_has_diminishing_cpu_savings (test_theory.UtilizationModelTests.
 test_simulated_utilization_matches_closed_form (test_theory.UtilizationModelTests.test_simulated_utilization_matches_closed_form) ... ok
 
 ----------------------------------------------------------------------
-Ran 129 tests in 4.739s
+Ran 130 tests in 4.800s
 
 OK
 
