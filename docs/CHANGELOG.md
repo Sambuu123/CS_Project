@@ -51,3 +51,4 @@
 ## 2026-12-11: илүү файл цэвэрлэсэн
 
 - Хуучин материалын `archive/` хавтас, үндсэн хавтасны `CS_Tailan.pptx`-ийг устгав. Шаардлагатай бол git түүхийн `588c01f` commit-оос сэргээнэ.
+- Хуучин слайд `presentation/CS_1Tailan.pptx`, `CS_1Tailan_slide.pptx` болон `update_slides.py`-г устгаж, зөвхөн `CS_1Tailan_slide_v2.pptx`-ийг үлдээв (сэргээх: `634e53a`).
